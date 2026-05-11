@@ -1,0 +1,2606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VoltaOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+<style>
+  :root {
+    --color-bg: #F0EDE6;
+    --color-panel: #FAFAF8;
+    --color-card: #FAFAF8;
+    --color-accent: #1A7A5E;
+    --color-accent-dark: #145540;
+    --color-amber: #EF9F27;
+    --color-text: #1A1A18;
+    --color-text-muted: #5A5A54;
+    --color-text-faint: #9A9A90;
+    --color-rule: rgba(0,0,0,0.08);
+    --font-display: 'Playfair Display', serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ============ NAV ============ */
+  #mainNav {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+    height: 56px;
+    background: rgba(240,237,230,0.93);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 0.5px solid rgba(0,0,0,0.08);
+  }
+
+  .nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: 24px;
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--color-accent);
+    letter-spacing: -0.005em;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-logo::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 8px rgba(26,122,94,0.2);
+  }
+  .nav-badge {
+    margin-left: 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    border: 0.5px solid rgba(26,122,94,0.4);
+    color: var(--color-accent);
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.06em;
+  }
+
+  .nav-center {
+    display: flex;
+    gap: 2px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .nav-item {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: #5A5A54;
+    background: transparent;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: color 150ms ease, background 150ms ease;
+    position: relative;
+    letter-spacing: 0.02em;
+  }
+  .nav-item:hover {
+    color: var(--color-text);
+    background: rgba(26,122,94,0.06);
+  }
+  .nav-item.active {
+    color: var(--color-text) !important;
+  }
+  .nav-item.active::after {
+    content: '';
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: -2px;
+    height: 1.5px;
+    background: var(--color-accent);
+    border-radius: 1px;
+  }
+  .nav-item .chev {
+    font-size: 10px;
+    transition: transform 200ms ease;
+    opacity: 0.6;
+  }
+  .nav-item.open .chev { transform: rotate(180deg); }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-signin {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-text-muted);
+    background: transparent;
+    border: none;
+    padding: 6px 14px;
+    transition: color 150ms ease;
+  }
+  .nav-signin:hover { color: var(--color-text); }
+  .nav-cta {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: #1A1A18;
+    color: #F0EDE6;
+    border: none;
+    padding: 7px 16px;
+    border-radius: 4px;
+    transition: background 150ms ease;
+    letter-spacing: 0.02em;
+  }
+  .nav-cta:hover { background: #2A2A24; }
+
+  /* ============ DROPDOWN ============ */
+  .dropdown {
+    position: absolute;
+    top: 56px;
+    background: var(--color-card);
+    border: 0.5px solid rgba(0,0,0,0.08);
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    padding: 8px;
+    min-width: 280px;
+    display: none;
+    opacity: 0;
+    z-index: 1001;
+  }
+  .dropdown.open { display: block; }
+
+  .dd-item {
+    padding: 10px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 130ms ease;
+  }
+  .dd-item:hover { background: rgba(26,122,94,0.06); }
+  .dd-item.disabled { opacity: 0.45; cursor: default; }
+  .dd-item.disabled:hover { background: transparent; }
+
+  .dd-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: rgba(26,122,94,0.6);
+  }
+  .dd-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--color-text);
+    margin: 2px 0;
+    letter-spacing: -0.005em;
+  }
+  .dd-desc {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #9A9A90;
+    line-height: 1.5;
+  }
+  .dd-divider {
+    height: 0.5px;
+    background: rgba(0,0,0,0.08);
+    margin: 6px 4px;
+  }
+
+  /* ============ APP / PAGES ============ */
+  #app { transition: opacity 150ms ease; }
+  .page { padding-top: 56px; min-height: 100vh; }
+  .page-inner { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  .page-hero { padding: 80px 0 60px; }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: rgba(26,122,94,0.6);
+    letter-spacing: 0.15em;
+    margin-bottom: 16px;
+  }
+  .page-headline {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(32px, 5vw, 60px);
+    color: var(--color-text);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  .page-subhead {
+    font-family: var(--font-display);
+    font-size: 17px;
+    color: #5A5A54;
+    max-width: 560px;
+    margin-top: 20px;
+    line-height: 1.6;
+  }
+
+  /* ============ HOME (preserved) ============ */
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  hr.rule { border: none; border-top: 0.5px solid var(--color-rule); margin: 0; }
+
+  .cta {
+    font-family: var(--font-display); font-weight: 500; font-size: 14px;
+    padding: 12px 28px; border-radius: 4px; cursor: pointer;
+    transition: all 200ms ease; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    opacity: 0; transform: translateX(-10px);
+    border: 0.5px solid transparent;
+  }
+  .cta-primary {
+    background: #1A1A18; color: #F0EDE6;
+    border-color: #1A1A18;
+  }
+  .cta-primary:hover { background: #2A2A24; border-color: #2A2A24; }
+  .cta-secondary {
+    background: transparent; border-color: rgba(0,0,0,0.2); color: var(--color-text);
+  }
+  .cta-secondary:hover { border-color: var(--color-accent); color: var(--color-accent); }
+  .cta .arrow { transition: transform 200ms ease; }
+  .cta:hover .arrow { transform: translateX(3px); }
+
+  .section { padding: 120px 0; position: relative; }
+  .section-head {
+    margin-bottom: 64px; display: grid;
+    grid-template-columns: 1fr 2fr; gap: 64px; align-items: end;
+  }
+  .section-eyebrow {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--color-accent); letter-spacing: 0.12em;
+    text-transform: uppercase; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-eyebrow .num { color: var(--color-text-faint); }
+  .section-title {
+    font-family: var(--font-display); font-weight: 700;
+    font-size: clamp(28px, 3.4vw, 44px); line-height: 1.05;
+    letter-spacing: -0.02em; color: var(--color-text);
+  }
+  .section-subtitle {
+    font-family: var(--font-mono); font-size: 12px;
+    color: var(--color-text-muted); letter-spacing: 0.06em;
+  }
+
+  .stages-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: rgba(26,122,94,0.08);
+    border: 0.5px solid rgba(26,122,94,0.08);
+  }
+  .stage-card {
+    background: rgba(26,122,94,0.04);
+    border-left: 0.5px solid var(--color-accent);
+    padding: 36px 32px 40px; position: relative;
+    transition: background 250ms ease, border-color 250ms ease;
+    opacity: 0; transform: translateY(30px); overflow: hidden;
+  }
+  .stage-card:hover {
+    background: rgba(26,122,94,0.08); border-left-color: var(--color-amber);
+  }
+  .stage-num {
+    font-family: var(--font-mono); font-size: 48px;
+    color: var(--color-accent); opacity: 0.25;
+    line-height: 1; margin-bottom: 28px; font-weight: 400;
+  }
+  .stage-name {
+    font-family: var(--font-display); font-weight: 700;
+    font-size: 16px; margin-bottom: 12px; letter-spacing: -0.01em;
+  }
+  .stage-desc {
+    font-family: var(--font-display); font-weight: 400; font-size: 14px;
+    color: #5A5A54; line-height: 1.55;
+  }
+
+  .metrics-card {
+    background: var(--color-panel);
+    border: 0.5px solid rgba(0,0,0,0.08);
+    border-radius: 8px; max-width: 1080px; margin: 0 auto;
+    padding: 56px; display: grid; grid-template-columns: 1fr 1fr;
+    gap: 56px; position: relative; overflow: hidden;
+  }
+  .metrics-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+    opacity: 0.4;
+  }
+  .metrics-tag {
+    font-family: var(--font-mono); font-size: 11px; color: var(--color-amber);
+    letter-spacing: 0.12em; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .metrics-tag::before {
+    content: ""; width: 8px; height: 8px; background: var(--color-amber);
+    border-radius: 50%; box-shadow: 0 0 6px rgba(239,159,39,0.3);
+  }
+  .metrics-headline {
+    font-family: var(--font-display); font-weight: 700;
+    font-size: clamp(22px, 2.4vw, 30px); line-height: 1.15;
+    letter-spacing: -0.02em; margin-bottom: 20px;
+  }
+  .metrics-headline .pct {
+    color: var(--color-amber); font-style: italic; font-weight: 400;
+  }
+  .metrics-sub {
+    font-family: var(--font-display); font-size: 14px;
+    color: #5A5A54; line-height: 1.6; max-width: 380px;
+  }
+
+  .compare-table {
+    display: grid; grid-template-columns: 1.6fr 1fr 1fr 0.9fr;
+    column-gap: 12px; align-self: center;
+  }
+  .ct-header, .ct-row { display: contents; }
+  .ct-header > div {
+    font-family: var(--font-mono); font-size: 11px;
+    color: #9A9A90; letter-spacing: 0.06em;
+    padding: 8px 0; border-bottom: 0.5px solid rgba(0,0,0,0.08);
+    text-transform: uppercase;
+  }
+  .ct-header > div:not(:first-child) { text-align: right; }
+  .ct-row > div {
+    font-family: var(--font-mono); font-size: 13px; padding: 14px 0;
+    border-bottom: 0.5px solid rgba(26,122,94,0.08);
+    color: var(--color-text); opacity: 0; transform: translateX(-20px);
+  }
+  .ct-row > div:not(:first-child) { text-align: right; }
+  .ct-row > div:first-child { color: #5A5A54; }
+  .ct-row.total > div {
+    font-weight: 500; color: var(--color-text);
+    border-bottom: none; padding-top: 18px;
+  }
+  .ct-row .delta { color: var(--color-accent); }
+  .ct-row .new-tag {
+    color: var(--color-amber); border: 0.5px solid var(--color-amber);
+    padding: 2px 8px; border-radius: 2px; font-size: 10px;
+    display: inline-block;
+  }
+  .ct-row .dash { color: #9A9A90; }
+
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+  .feature-col {
+    padding: 0 32px; border-left: 0.5px solid rgba(0,0,0,0.08);
+    opacity: 0; transform: scale(0.96);
+  }
+  .feature-col:first-child { padding-left: 0; border-left: none; }
+  .feature-col:last-child { padding-right: 0; }
+
+  .feature-icon {
+    width: 48px; height: 48px; margin-bottom: 28px;
+    position: relative; display: flex; align-items: center; justify-content: center;
+  }
+  .icon-rings, .icon-rings::before, .icon-rings::after {
+    border-radius: 50%; border: 0.5px solid var(--color-accent); position: absolute;
+  }
+  .icon-rings { width: 44px; height: 44px; animation: spin 18s linear infinite; }
+  .icon-rings::before {
+    content: ""; width: 28px; height: 28px; top: 7px; left: 7px;
+    border-color: rgba(26,122,94,0.6); animation: spin 12s linear infinite reverse;
+  }
+  .icon-rings::after {
+    content: ""; width: 14px; height: 14px; top: 14px; left: 14px;
+    background: var(--color-accent); border: none;
+    box-shadow: 0 0 6px rgba(26,122,94,0.2);
+  }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .icon-bars { display: flex; align-items: flex-end; gap: 4px; width: 44px; height: 44px; }
+  .icon-bars span {
+    flex: 1; background: var(--color-accent); height: 0;
+    transition: height 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .icon-lock { width: 28px; height: 36px; position: relative; }
+  .icon-lock::before {
+    content: ""; position: absolute; top: 0; left: 5px;
+    width: 18px; height: 16px; border: 0.5px solid var(--color-accent);
+    border-bottom: none; border-radius: 9px 9px 0 0;
+  }
+  .icon-lock::after {
+    content: ""; position: absolute; top: 14px; left: 0;
+    width: 28px; height: 22px; border: 0.5px solid var(--color-accent);
+    border-radius: 2px;
+    background: radial-gradient(circle at 50% 30%, var(--color-accent) 0 2px, transparent 3px);
+  }
+  .feature-name {
+    font-family: var(--font-display); font-weight: 700; font-size: 18px;
+    margin-bottom: 14px; letter-spacing: -0.01em;
+  }
+  .feature-desc {
+    font-family: var(--font-display); font-size: 14px;
+    color: #5A5A54; line-height: 1.6; margin-bottom: 24px;
+  }
+  .feature-link {
+    font-family: var(--font-mono); font-size: 12px;
+    color: var(--color-accent); text-decoration: none;
+    letter-spacing: 0.04em; display: inline-flex;
+    align-items: center; gap: 8px; transition: gap 200ms ease;
+  }
+  .feature-link:hover { gap: 14px; }
+
+  .markets-section { text-align: center; }
+  .markets-section .section-title { max-width: 700px; margin: 0 auto 18px; }
+  .markets-section .section-subtitle { margin-bottom: 56px; }
+  .pills {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 12px; margin-bottom: 48px;
+  }
+  .pill {
+    border: 0.5px solid rgba(26,122,94,0.4); color: var(--color-accent);
+    font-family: var(--font-mono); font-size: 13px;
+    padding: 8px 20px; border-radius: 40px;
+    transition: background 200ms ease, border-color 200ms ease;
+    cursor: default; letter-spacing: 0.04em; background: transparent;
+  }
+  .pill:hover { background: rgba(26,122,94,0.08); border-color: var(--color-accent); }
+  .markets-note {
+    font-family: var(--font-display); font-size: 14px;
+    color: #9A9A90; line-height: 1.65;
+    max-width: 640px; margin: 0 auto;
+  }
+
+  .site-footer {
+    border-top: 0.5px solid rgba(0,0,0,0.08);
+    padding: 32px 0; margin-top: 40px;
+  }
+  .footer-inner {
+    max-width: 1200px; margin: 0 auto; padding: 0 32px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    align-items: center; gap: 24px;
+  }
+  .footer-center {
+    text-align: center; font-family: var(--font-mono);
+    font-size: 12px; color: var(--color-text-muted);
+  }
+  .footer-right {
+    text-align: right; font-family: var(--font-mono);
+    font-size: 12px; color: var(--color-text-faint);
+  }
+
+  /* ============ PRODUCT PAGE ============ */
+  .feature-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 64px; align-items: center; padding: 72px 0;
+  }
+  .feature-row.reverse { direction: rtl; }
+  .feature-row.reverse > * { direction: ltr; }
+  .feature-row > * { opacity: 0; }
+
+  .module-label {
+    font-family: var(--font-mono); font-size: 11px;
+    color: rgba(26,122,94,0.6); letter-spacing: 0.12em;
+    margin-bottom: 18px;
+  }
+  .module-headline {
+    font-family: var(--font-display); font-weight: 700;
+    font-size: 28px; color: var(--color-text);
+    line-height: 1.15; letter-spacing: -0.015em; margin-bottom: 18px;
+  }
+  .module-body {
+    font-family: var(--font-display); font-size: 15px;
+    color: #5A5A54; line-height: 1.7; margin-bottom: 24px;
+  }
+  .module-bullets { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .module-bullets li {
+    font-family: var(--font-mono); font-size: 12px;
+    color: #5A5A54; letter-spacing: 0.01em;
+    display: flex; gap: 10px; align-items: baseline;
+  }
+  .module-bullets li::before {
+    content: "→"; color: var(--color-accent); font-weight: 700;
+  }
+
+  /* Inline mockups (compact panel) */
+  .inline-panel {
+    background: var(--color-panel);
+    border: 0.5px solid rgba(0,0,0,0.08);
+    border-radius: 8px; overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .ip-chrome {
+    background: var(--color-bg); height: 32px;
+    display: flex; align-items: center; padding: 0 12px;
+    border-bottom: 0.5px solid rgba(0,0,0,0.08);
+    position: relative;
+  }
+  .ip-dots { display: flex; gap: 6px; }
+  .ip-dot { width: 9px; height: 9px; border-radius: 50%; }
+  .ip-dot.r { background: #FF5F57; } .ip-dot.y { background: #FEBC2E; } .ip-dot.g { background: #28C840; }
+  .ip-url {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+    font-family: var(--font-mono); font-size: 10px;
+    color: #9A9A90; background: rgba(255,255,255,0.05);
+    padding: 3px 12px; border-radius: 3px; letter-spacing: 0.02em;
+  }
+  .ip-status {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 14px; border-bottom: 0.5px solid rgba(0,0,0,0.06);
+    font-family: var(--font-mono); font-size: 10px;
+  }
+  .ip-status .l { color: rgba(26,122,94,0.6); letter-spacing: 0.1em; }
+  .ip-status .r { color: #9A9A90; display: flex; align-items: center; gap: 6px; }
+  .ip-status .pulse {
+    width: 6px; height: 6px; border-radius: 50%; background: #28C840;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .ip-body { padding: 14px; }
+
+  /* Inline bid card */
+  .ip-bid {
+    background: #F5F2EC; border: 0.5px solid rgba(26,122,94,0.35);
+    border-left: 3px solid var(--color-accent); border-radius: 6px;
+    overflow: hidden;
+  }
+  .ip-bid-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 12px 14px; gap: 12px;
+  }
+  .ip-bid-asset .name {
+    font-family: var(--font-display); font-weight: 700; font-size: 13px;
+    color: var(--color-text); margin-bottom: 3px;
+  }
+  .ip-bid-asset .market {
+    font-family: var(--font-mono); font-size: 10px; color: #9A9A90;
+  }
+  .ip-bid-meta { text-align: right; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+  .ip-risk {
+    font-family: var(--font-mono); font-size: 9px; padding: 2px 7px;
+    border-radius: 3px; letter-spacing: 0.08em;
+    background: rgba(186,117,23,0.15); color: var(--color-amber);
+    border: 0.5px solid rgba(239,159,39,0.3);
+  }
+  .ip-spec {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--color-accent); font-weight: 700;
+  }
+  .ip-rev {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 10px 14px;
+    border-top: 0.5px solid rgba(0,0,0,0.06);
+    border-bottom: 0.5px solid rgba(0,0,0,0.06);
+  }
+  .ip-rev .label { font-family: var(--font-mono); font-size: 9px; color: #9A9A90; letter-spacing: 0.1em; }
+  .ip-rev .val { font-family: var(--font-display); font-weight: 700; font-size: 18px; color: var(--color-text); letter-spacing: -0.01em; }
+  .ip-rev .val span { font-family: var(--font-mono); font-size: 10px; color: #9A9A90; font-weight: 400; margin-left: 4px; }
+  .ip-rationale {
+    margin: 12px 14px;
+    font-family: var(--font-mono); font-size: 11px;
+    color: #5A5A54; line-height: 1.65;
+    background: rgba(0,0,0,0.04); padding: 9px 11px; border-radius: 4px;
+  }
+  .ip-rationale .em { color: var(--color-accent); }
+  .ip-rationale .am { color: var(--color-amber); }
+  .ip-tags-wrap { padding: 0 14px 12px; }
+  .ip-tags-label { font-family: var(--font-mono); font-size: 9px; color: #9A9A90; letter-spacing: 0.1em; margin-bottom: 6px; }
+  .ip-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ip-tag {
+    font-family: var(--font-mono); font-size: 9px;
+    background: rgba(26,122,94,0.08); border: 0.5px solid rgba(26,122,94,0.25);
+    color: rgba(26,122,94,0.8); padding: 2px 7px; border-radius: 3px;
+  }
+  .ip-actions {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 14px;
+    border-top: 0.5px solid rgba(0,0,0,0.06);
+  }
+  .ip-actions .meta { font-family: var(--font-mono); font-size: 10px; color: #9A9A90; }
+  .ip-actions .btns { display: flex; gap: 6px; }
+  .ip-btn {
+    font-family: var(--font-mono); font-size: 11px;
+    padding: 5px 12px; border-radius: 3px; border: none; cursor: pointer;
+    letter-spacing: 0.04em;
+  }
+  .ip-btn.decline { background: transparent; border: 0.5px solid rgba(0,0,0,0.12); color: #9A9A90; }
+  .ip-btn.approve { background: #1A1A18; color: #F0EDE6; font-weight: 700; }
+
+  /* Inline shadow mode */
+  .ip-metric-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 14px; }
+  .ip-metric {
+    background: rgba(0,0,0,0.04); border: 0.5px solid rgba(26,122,94,0.08);
+    border-radius: 5px; padding: 10px 12px;
+  }
+  .ip-metric .l { font-family: var(--font-mono); font-size: 9px; color: #9A9A90; letter-spacing: 0.1em; }
+  .ip-metric .v { font-family: var(--font-display); font-weight: 700; font-size: 20px; color: var(--color-text); letter-spacing: -0.01em; margin-top: 4px; }
+  .ip-metric .v.dim { color: #9A9A90; }
+  .ip-metric .v.up { color: var(--color-accent); }
+  .ip-metric .s { font-family: var(--font-mono); font-size: 9px; color: #9A9A90; margin-top: 2px; }
+  .ip-metric .s.up { color: var(--color-accent); }
+
+  .ip-table { display: flex; flex-direction: column; }
+  .ip-tr {
+    display: grid; grid-template-columns: 1.4fr 0.8fr 0.8fr 0.7fr;
+    gap: 10px; padding: 8px 0;
+    border-bottom: 0.5px solid rgba(26,122,94,0.06);
+    font-family: var(--font-mono); font-size: 11px;
+  }
+  .ip-tr.h { font-size: 9px; color: #9A9A90; letter-spacing: 0.08em; padding-bottom: 6px; border-bottom: 0.5px solid rgba(0,0,0,0.08); }
+  .ip-tr > div:not(:first-child) { text-align: right; }
+  .ip-tr .stream { font-family: var(--font-display); font-weight: 700; font-size: 12px; color: var(--color-text); }
+  .ip-tr .ag { color: var(--color-text); }
+  .ip-tr .ba { color: #9A9A90; }
+  .ip-tr .dl { color: var(--color-accent); }
+  .ip-tr.tot { border-top: 0.5px solid rgba(26,122,94,0.25); border-bottom: none; padding-top: 10px; margin-top: 4px; }
+  .ip-tr.tot > div { font-weight: 700; }
+  .ip-new {
+    color: var(--color-amber); border: 0.5px solid rgba(239,159,39,0.4);
+    background: rgba(239,159,39,0.12); padding: 1px 6px; border-radius: 3px;
+    font-size: 9px; display: inline-block;
+  }
+
+  /* Inline settlement */
+  .ip-bar {
+    height: 5px; border-radius: 3px; background: rgba(26,122,94,0.08);
+    display: flex; overflow: hidden; margin-top: 12px;
+  }
+  .ip-bar-d { background: var(--color-accent); width: 96.4%; }
+  .ip-bar-s { background: rgba(239,159,39,0.5); width: 3.6%; }
+  .ip-bar-labels {
+    display: flex; justify-content: space-between; margin-top: 6px;
+    font-family: var(--font-mono); font-size: 9px;
+  }
+  .ip-bar-labels .l { color: var(--color-accent); }
+  .ip-bar-labels .r { color: var(--color-amber); }
+  .ip-asset-row {
+    display: grid; grid-template-columns: 1.3fr 0.6fr 0.7fr 0.9fr;
+    gap: 8px; padding: 7px 0;
+    border-bottom: 0.5px solid rgba(26,122,94,0.06);
+    font-family: var(--font-mono); font-size: 10px; align-items: center;
+  }
+  .ip-asset-row.h { font-size: 9px; color: #9A9A90; letter-spacing: 0.06em; }
+  .ip-asset-row > div:not(:first-child) { text-align: right; }
+  .ip-asset-row .a-name { font-family: var(--font-display); font-weight: 700; font-size: 11px; color: var(--color-text); }
+  .ip-asset-row .a-sub { font-family: var(--font-mono); font-size: 9px; color: #9A9A90; margin-top: 1px; }
+  .ip-asset-row.flag { background: rgba(239,159,39,0.04); border-left: 2px solid rgba(239,159,39,0.4); padding-left: 6px; margin-left: -8px; }
+  .ip-asset-row .perf-up { color: var(--color-accent); }
+  .ip-asset-row .perf-down { color: var(--color-amber); }
+  .ip-status-pill {
+    font-family: var(--font-mono); font-size: 8px; padding: 2px 6px;
+    border-radius: 3px; letter-spacing: 0.05em; display: inline-block;
+  }
+  .ip-status-pill.ok { background: rgba(26,122,94,0.08); color: var(--color-accent); border: 0.5px solid rgba(26,122,94,0.3); }
+  .ip-status-pill.warn { background: rgba(239,159,39,0.12); color: var(--color-amber); border: 0.5px solid rgba(239,159,39,0.3); }
+
+  /* Product CTA block */
+  .cta-block {
+    text-align: center; padding: 80px 0;
+    border-top: 0.5px solid rgba(0,0,0,0.06);
+  }
+  .cta-block h2 {
+    font-family: var(--font-display); font-weight: 700; font-size: 32px;
+    color: var(--color-text); margin-bottom: 12px; letter-spacing: -0.02em;
+  }
+  .cta-block p {
+    font-family: var(--font-display); font-size: 16px;
+    color: #5A5A54; margin-bottom: 28px;
+  }
+  .cta-block .cta {
+    opacity: 1; transform: none;
+  }
+
+  /* ============ SOLUTIONS PAGE ============ */
+  .solution-card {
+    background: var(--color-panel);
+    border: 0.5px solid rgba(0,0,0,0.08);
+    border-left: 3px solid var(--color-accent);
+    border-radius: 8px; padding: 32px 36px; margin-bottom: 16px;
+    opacity: 0; transform: translateY(20px);
+  }
+  .seg-label {
+    font-family: var(--font-mono); font-size: 11px;
+    color: rgba(26,122,94,0.6); letter-spacing: 0.12em; margin-bottom: 14px;
+  }
+  .sol-headline {
+    font-family: var(--font-display); font-weight: 700; font-size: 22px;
+    color: var(--color-text); letter-spacing: -0.01em; margin-bottom: 14px;
+  }
+  .sol-body {
+    font-family: var(--font-display); font-size: 15px;
+    color: #5A5A54; line-height: 1.7; margin-bottom: 8px;
+  }
+  .pain-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px 24px; margin-top: 24px;
+    border-top: 0.5px solid rgba(0,0,0,0.06); padding-top: 20px;
+  }
+  .pain-grid .ph {
+    font-family: var(--font-mono); font-size: 10px;
+    color: #9A9A90; letter-spacing: 0.1em;
+    padding-bottom: 8px;
+  }
+  .pain-row {
+    font-family: var(--font-mono); font-size: 12px;
+    padding: 8px 0; border-top: 0.5px solid rgba(0,0,0,0.05);
+    opacity: 0; transform: translateX(-8px);
+  }
+  .pain-row.pain { color: #9A9A90; }
+  .pain-row.pain::before { content: "✗ "; color: rgba(239,159,39,0.6); }
+  .pain-row.sol { color: var(--color-text); }
+  .pain-row.sol::before { content: "→ "; color: var(--color-accent); }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 32px; padding: 60px 0; text-align: center;
+    border-top: 0.5px solid rgba(0,0,0,0.06); margin-top: 40px;
+  }
+  .stat-num {
+    font-family: var(--font-display); font-weight: 700; font-size: 36px;
+    color: var(--color-text); letter-spacing: -0.02em; margin-bottom: 8px;
+  }
+  .stat-lbl {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--color-text-muted); letter-spacing: 0.08em;
+  }
+
+  /* ============ DEMO PAGE ============ */
+  .demo-grid {
+    display: grid; grid-template-columns: 320px 1fr;
+    gap: 32px; align-items: start; margin-top: 32px;
+  }
+  .demo-panel {
+    background: var(--color-panel);
+    border: 0.5px solid rgba(0,0,0,0.08);
+    border-radius: 8px; padding: 24px; opacity: 0;
+  }
+  .demo-panel-title {
+    font-family: var(--font-mono); font-size: 11px;
+    color: rgba(26,122,94,0.6); letter-spacing: 0.12em;
+    margin-bottom: 18px;
+  }
+  .demo-input { margin-bottom: 16px; }
+  .demo-input label {
+    display: block; font-family: var(--font-mono); font-size: 10px;
+    color: var(--color-text-muted); letter-spacing: 0.08em; margin-bottom: 6px;
+  }
+  .demo-input select, .demo-input input {
+    width: 100%; background: var(--color-bg);
+    border: 0.5px solid rgba(26,122,94,0.25);
+    color: var(--color-text); font-family: var(--font-mono);
+    font-size: 12px; padding: 8px 12px; border-radius: 4px;
+    transition: border-color 150ms ease;
+  }
+  .demo-input select:focus, .demo-input input:focus {
+    outline: none; border-color: var(--color-accent);
+  }
+  .demo-input select {
+    appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'><path d='M2 3.5L5 6.5L8 3.5' stroke='%231A7A5E' stroke-width='1' fill='none'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+  .demo-key {
+    margin-bottom: 16px; padding-top: 16px;
+    border-top: 0.5px dashed rgba(0,0,0,0.08);
+  }
+  .demo-run {
+    width: 100%; background: #1A1A18;
+    color: #F0EDE6; border: none;
+    font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+    padding: 11px; border-radius: 4px; letter-spacing: 0.04em;
+    transition: background 150ms ease;
+  }
+  .demo-run:hover { background: #2A2A24; }
+  .demo-run:disabled {
+    background: rgba(26,26,20,0.3); cursor: wait;
+  }
+  .demo-status {
+    font-family: var(--font-mono); font-size: 11px;
+    color: rgba(26,122,94,0.7); margin-top: 10px;
+    min-height: 16px; letter-spacing: 0.02em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .demo-status.error { color: rgba(239,159,39,0.7); }
+  .demo-status .spin {
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 1.5px solid rgba(26,122,94,0.3);
+    border-top-color: var(--color-accent);
+    animation: spinner 800ms linear infinite;
+  }
+  @keyframes spinner { to { transform: rotate(360deg); } }
+
+  .demo-output {
+    background: var(--color-panel);
+    border: 0.5px solid rgba(0,0,0,0.08);
+    border-radius: 8px; padding: 4px;
+    min-height: 380px; opacity: 0;
+  }
+  .demo-placeholder {
+    height: 100%; min-height: 372px;
+    border: 1px dashed rgba(0,0,0,0.08);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 12px;
+    color: rgba(26,122,94,0.3); letter-spacing: 0.04em;
+  }
+  .demo-disclaimer {
+    font-family: var(--font-mono); font-size: 10px;
+    color: #9A9A90; text-align: right;
+    margin-top: 10px; letter-spacing: 0.04em;
+  }
+
+  .demo-context {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 16px; margin-top: 48px;
+  }
+  .demo-ctx-card {
+    background: rgba(0,0,0,0.04);
+    border: 0.5px solid rgba(26,122,94,0.08);
+    border-radius: 6px; padding: 20px 22px;
+  }
+  .demo-ctx-card h4 {
+    font-family: var(--font-display); font-weight: 700; font-size: 14px;
+    color: var(--color-text); margin-bottom: 10px; letter-spacing: -0.01em;
+  }
+  .demo-ctx-card p {
+    font-family: var(--font-display); font-size: 13px;
+    color: #5A5A54; line-height: 1.6;
+  }
+
+  .word-reveal {
+    display: inline-block; opacity: 0;
+  }
+
+  /* ============ RESOURCES PAGE ============ */
+  .resource-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; margin-top: 48px;
+  }
+  .resource-card {
+    background: var(--color-panel);
+    border: 0.5px solid rgba(0,0,0,0.08);
+    border-radius: 8px; padding: 28px 32px;
+    opacity: 0; transform: scale(0.97);
+    transition: border-color 200ms ease;
+  }
+  .resource-card:hover { border-color: rgba(26,122,94,0.35); }
+  .res-label {
+    font-family: var(--font-mono); font-size: 10px;
+    color: rgba(26,122,94,0.6); letter-spacing: 0.12em; margin-bottom: 12px;
+  }
+  .res-title {
+    font-family: var(--font-display); font-weight: 700; font-size: 18px;
+    color: var(--color-text); margin-bottom: 12px; letter-spacing: -0.01em;
+  }
+  .res-body {
+    font-family: var(--font-display); font-size: 14px;
+    color: #5A5A54; line-height: 1.65; margin-bottom: 18px;
+  }
+  .res-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+  .res-tag {
+    font-family: var(--font-mono); font-size: 10px;
+    background: rgba(26,122,94,0.08);
+    border: 0.5px solid rgba(0,0,0,0.08);
+    color: rgba(26,122,94,0.7);
+    padding: 3px 9px; border-radius: 20px; letter-spacing: 0.02em;
+  }
+  .res-link {
+    font-family: var(--font-mono); font-size: 12px;
+    color: var(--color-accent); display: inline-flex;
+    align-items: center; gap: 6px; transition: gap 200ms ease;
+  }
+  .res-link:hover { gap: 12px; }
+
+  .timeline { border-left: 1.5px solid rgba(26,122,94,0.3); padding-left: 18px; margin-top: 4px; }
+  .tl-entry { margin-bottom: 16px; position: relative; }
+  .tl-entry::before {
+    content: ""; position: absolute; left: -24px; top: 5px;
+    width: 8px; height: 8px; background: var(--color-accent);
+    border-radius: 50%;
+  }
+  .tl-date {
+    font-family: var(--font-mono); font-size: 10px;
+    color: var(--color-text-muted); letter-spacing: 0.06em;
+  }
+  .tl-title {
+    font-family: var(--font-display); font-weight: 700; font-size: 13px;
+    color: var(--color-text); margin: 2px 0 3px;
+  }
+  .tl-desc {
+    font-family: var(--font-mono); font-size: 11px;
+    color: #9A9A90; line-height: 1.5;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 1024px) {
+    .stages-grid { grid-template-columns: repeat(2, 1fr); }
+    .metrics-card { grid-template-columns: 1fr; gap: 40px; padding: 40px; }
+    .features-grid { grid-template-columns: 1fr; gap: 0; }
+    .feature-col { padding: 32px 0; border-left: none; border-top: 0.5px solid rgba(0,0,0,0.08); }
+    .feature-col:first-child { border-top: none; padding-top: 0; }
+    .section-head { grid-template-columns: 1fr; gap: 24px; }
+  }
+  @media (max-width: 768px) {
+    .nav-center { display: none; }
+    .nav-inner { gap: 12px; }
+    .container, .page-inner { padding: 0 20px; }
+    .section { padding: 64px 0; }
+    .stages-grid { grid-template-columns: 1fr; }
+    .footer-inner { grid-template-columns: 1fr; text-align: center; }
+    .footer-right, .footer-center { text-align: center; }
+    .feature-row, .demo-grid, .resource-grid, .pain-grid, .demo-context {
+      grid-template-columns: 1fr;
+    }
+    .feature-row { gap: 32px; padding: 40px 0; }
+    .feature-row.reverse { direction: ltr; }
+    .stats-row { grid-template-columns: 1fr; gap: 24px; }
+    .compare-table { font-size: 11px; }
+    .metrics-card { padding: 28px; }
+  }
+
+  /* ============ NAV: HOME LIGHT THEME ============ */
+  #mainNav.home-active {
+    background: rgba(240,237,230,0.93);
+    border-bottom: 0.5px solid rgba(26,26,20,0.12);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  #mainNav.home-active .nav-logo { color: #1A7A5E; }
+  #mainNav.home-active .nav-logo::before {
+    background: #1A7A5E; box-shadow: 0 0 10px rgba(26,122,94,0.45);
+  }
+  #mainNav.home-active .nav-badge { border-color: rgba(26,122,94,0.35); color: #1A7A5E; }
+  #mainNav.home-active .nav-item { color: rgba(26,26,20,0.5); }
+  #mainNav.home-active .nav-item:hover { color: #1A1A14; background: rgba(26,122,94,0.07); }
+  #mainNav.home-active .nav-item.active { color: #1A1A14 !important; }
+  #mainNav.home-active .nav-item.active::after { background: #1A7A5E; }
+  #mainNav.home-active .nav-item .chev { opacity: 0.5; }
+  #mainNav.home-active .nav-signin { color: rgba(26,26,20,0.4); }
+  #mainNav.home-active .nav-signin:hover { color: #1A1A14; }
+  #mainNav.home-active .nav-cta { background: #1A1A18; color: #F0EDE6; }
+  #mainNav.home-active .nav-cta:hover { background: #2A2A24; }
+  #mainNav.home-active .dropdown {
+    background: #F5F2EB; border-color: rgba(26,26,20,0.12);
+    box-shadow: 0 16px 48px rgba(26,26,20,0.1);
+  }
+  #mainNav.home-active .dd-name { color: #1A1A14; }
+  #mainNav.home-active .dd-label { color: rgba(26,122,94,0.65); }
+  #mainNav.home-active .dd-desc { color: rgba(26,26,20,0.42); }
+  #mainNav.home-active .dd-item:hover { background: rgba(26,122,94,0.06); }
+  #mainNav.home-active .dd-divider { background: rgba(26,26,20,0.08); }
+
+  /* ============ HERO EDITORIAL (light) ============ */
+  .hero-editorial {
+    background: #F0EDE6;
+    min-height: 100vh;
+    padding-top: 56px;
+    color: #1A1A14;
+    font-family: 'Inter', var(--font-display), sans-serif;
+    position: relative;
+    overflow: hidden;
+  }
+  .he-noise {
+    position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0.025;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.05  0 0 0 0 0.05  0 0 0 0 0.04  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  .he-container {
+    position: relative; z-index: 1;
+    max-width: 1200px; margin: 0 auto; padding: 0 32px;
+  }
+
+  /* Editorial header */
+  .he-header {
+    padding: 60px 0 44px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: end;
+  }
+  .he-eyebrow {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    letter-spacing: 0.15em; color: #1A7A5E; margin-bottom: 20px;
+    text-transform: uppercase; display: flex; align-items: center; gap: 10px;
+    opacity: 0;
+  }
+  .he-eyebrow::before { content: ''; width: 20px; height: 0.5px; background: #1A7A5E; }
+  .he-headline {
+    font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+    font-size: clamp(38px, 5.2vw, 68px); line-height: 1.05;
+    letter-spacing: -0.02em; color: #1A1A14;
+    opacity: 0; transform: translateY(22px);
+  }
+  .he-headline em { font-style: italic; font-weight: 400; color: #1A7A5E; }
+  .he-right { display: flex; flex-direction: column; justify-content: flex-end; }
+  .he-sub {
+    font-family: 'Inter', sans-serif; font-size: 15px;
+    color: rgba(26,26,20,0.52); line-height: 1.72;
+    margin-bottom: 28px; max-width: 420px;
+    opacity: 0; transform: translateY(14px);
+  }
+  .he-ctas { display: flex; gap: 12px; flex-wrap: wrap; opacity: 0; }
+  .he-btn {
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+    letter-spacing: 0.04em; padding: 10px 22px; border-radius: 3px;
+    cursor: pointer; text-decoration: none; display: inline-flex;
+    align-items: center; gap: 8px; transition: all 180ms ease;
+    border: 1px solid transparent;
+  }
+  .he-btn-primary { background: #1A1A18; color: #F0EDE6; border-color: #1A1A18; }
+  .he-btn-primary:hover { background: #2A2A24; border-color: #2A2A24; }
+  .he-btn-secondary { background: transparent; color: #1A1A14; border-color: rgba(0,0,0,0.2); }
+  .he-btn-secondary:hover { border-color: #1A7A5E; color: #1A7A5E; }
+
+  /* Metric strip */
+  .he-metrics {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding-bottom: 28px;
+  }
+  .he-metric {
+    background: rgba(255,255,255,0.62); border: 0.5px solid rgba(26,26,20,0.09);
+    border-radius: 6px; padding: 16px 18px; position: relative; overflow: hidden;
+    opacity: 0; transform: translateY(10px);
+  }
+  .he-metric::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1.5px;
+    background: #1A7A5E; transform: scaleX(0); transform-origin: left;
+    transition: transform 700ms cubic-bezier(0.16,1,0.3,1);
+  }
+  .he-metric.loaded::after { transform: scaleX(1); }
+  .he-m-label {
+    font-family: 'IBM Plex Mono', monospace; font-size: 9px;
+    letter-spacing: 0.14em; color: rgba(26,26,20,0.38); text-transform: uppercase; margin-bottom: 8px;
+  }
+  .he-m-val {
+    font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+    font-size: 26px; line-height: 1; letter-spacing: -0.02em; color: #1A1A14; margin-bottom: 6px;
+  }
+  .he-m-val.green { color: #1A7A5E; }
+  .he-m-delta {
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .he-m-delta.up { color: #1A7A5E; }
+  .he-m-delta.dim { color: rgba(26,26,20,0.35); }
+  .he-pulse { width: 5px; height: 5px; border-radius: 50%; background: #1A7A5E; flex-shrink: 0; animation: hePulse 1.8s ease-in-out infinite; }
+  @keyframes hePulse { 0%,100% { opacity:0.3; transform:scale(1); } 50% { opacity:1; transform:scale(1.5); } }
+
+  /* Dashboard panel */
+  .he-dashboard {
+    background: rgba(255,255,255,0.5); border: 0.5px solid rgba(26,26,20,0.09);
+    border-radius: 10px; overflow: hidden;
+    box-shadow: 0 2px 28px rgba(26,26,20,0.05), 0 0 0 0.5px rgba(26,26,20,0.04);
+    margin-bottom: 80px; opacity: 0; transform: translateY(18px);
+  }
+  .he-tabs {
+    display: flex; border-bottom: 0.5px solid rgba(26,26,20,0.09);
+    background: rgba(240,237,230,0.65); overflow-x: auto;
+  }
+  .he-tab {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em;
+    color: rgba(26,26,20,0.42); background: transparent; border: none;
+    padding: 13px 22px; cursor: pointer; position: relative;
+    transition: color 140ms ease; border-right: 0.5px solid rgba(26,26,20,0.07);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .he-tab:hover { color: rgba(26,26,20,0.8); }
+  .he-tab.active { color: #1A1A14; background: rgba(255,255,255,0.75); }
+  .he-tab.active::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+    height: 1.5px; background: #1A7A5E;
+  }
+  .he-panel { display: none; padding: 24px 28px; }
+  .he-panel.active { display: block; }
+
+  /* Revenue Stack chart */
+  .he-chart-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; }
+  .he-chart-title { font-family: 'IBM Plex Mono','IBM Plex Mono',monospace; font-size: 11px; color: rgba(26,26,20,0.45); letter-spacing: 0.12em; }
+  .he-chart-total { font-family: 'Playfair Display',serif; font-weight: 700; font-size: 22px; color: #1A7A5E; letter-spacing: -0.02em; }
+  .he-chart-wrap { position: relative; height: 240px; }
+  .he-marker-line {
+    position: absolute; top: 0; bottom: 0; width: 1px;
+    background: rgba(193,123,46,0.45); pointer-events: none;
+  }
+  .he-marker-line span {
+    position: absolute; top: 4px; left: 3px;
+    font-family: 'IBM Plex Mono','IBM Plex Mono',monospace; font-size: 8px;
+    color: #C17B2E; letter-spacing: 0.1em; white-space: nowrap;
+  }
+  .he-chart-legend {
+    display: flex; gap: 18px; flex-wrap: wrap; margin-top: 14px;
+    border-top: 0.5px solid rgba(26,26,20,0.07); padding-top: 14px;
+  }
+  .he-legend-item {
+    display: flex; align-items: center; gap: 6px;
+    font-family: 'IBM Plex Mono','IBM Plex Mono',monospace; font-size: 9px;
+    color: rgba(26,26,20,0.5); letter-spacing: 0.04em;
+  }
+  .he-legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  /* Dispatch plan */
+  .he-dispatch-table { width: 100%; border-collapse: collapse; }
+  .he-dispatch-table thead th {
+    font-family: 'IBM Plex Mono','IBM Plex Mono',monospace; font-size: 9px; letter-spacing: 0.12em;
+    color: rgba(26,26,20,0.32); text-transform: uppercase; font-weight: 400;
+    padding: 0 16px 10px 0; border-bottom: 0.5px solid rgba(26,26,20,0.1); text-align: left;
+  }
+  .he-dispatch-table tbody tr { border-bottom: 0.5px solid rgba(26,26,20,0.05); transition: background 120ms ease; }
+  .he-dispatch-table tbody tr:hover { background: rgba(26,122,94,0.04); }
+  .he-dispatch-table tbody td {
+    font-family: 'IBM Plex Mono','IBM Plex Mono',monospace; font-size: 11px;
+    color: rgba(26,26,20,0.6); padding: 10px 16px 10px 0;
+  }
+  .he-td-asset { font-family: 'Inter',sans-serif !important; font-size: 12px !important; color: #1A1A14 !important; font-weight: 500; }
+  .he-sp {
+    font-family: 'IBM Plex Mono','IBM Plex Mono',monospace; font-size: 8px; letter-spacing: 0.07em;
+    padding: 2px 7px; border-radius: 3px; display: inline-block; text-transform: uppercase;
+  }
+  .he-sp.queued { background: rgba(26,26,20,0.05); color: rgba(26,26,20,0.4); border: 0.5px solid rgba(26,26,20,0.1); }
+  .he-sp.approved { background: rgba(26,122,94,0.09); color: #1A7A5E; border: 0.5px solid rgba(26,122,94,0.28); }
+  .he-sp.dispatched { background: rgba(26,122,94,0.14); color: #1A7A5E; border: 0.5px solid rgba(26,122,94,0.38); font-weight: 500; }
+  .he-sp.pending { background: rgba(193,123,46,0.09); color: #C17B2E; border: 0.5px solid rgba(193,123,46,0.28); }
+
+  /* Risk controls */
+  .he-risk-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: rgba(26,26,20,0.08); border-radius: 6px; overflow: hidden; }
+  .he-risk-col { background: #F8F6F1; }
+  .he-risk-col-head {
+    font-family: 'IBM Plex Mono','IBM Plex Mono',monospace; font-size: 9px; letter-spacing: 0.16em;
+    color: rgba(26,26,20,0.36); text-transform: uppercase;
+    padding: 12px 16px 9px; border-bottom: 0.5px solid rgba(26,26,20,0.08);
+  }
+  .he-risk-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 16px; border-bottom: 0.5px solid rgba(26,26,20,0.05);
+  }
+  .he-risk-row:last-child { border-bottom: none; }
+  .he-risk-k { font-family: 'IBM Plex Mono','IBM Plex Mono',monospace; font-size: 9px; color: rgba(26,26,20,0.45); letter-spacing: 0.04em; }
+  .he-risk-v { font-family: 'IBM Plex Mono','IBM Plex Mono',monospace; font-size: 10px; color: #1A1A14; }
+  .he-risk-v.ok { color: #1A7A5E; }
+  .he-risk-v.warn { color: #C17B2E; }
+  .he-flag {
+    display: flex; align-items: flex-start; gap: 9px;
+    padding: 10px 16px; border-bottom: 0.5px solid rgba(26,26,20,0.05);
+  }
+  .he-flag:last-child { border-bottom: none; }
+  .he-flag-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .he-flag-dot.ok { background: #1A7A5E; }
+  .he-flag-dot.warn { background: #C17B2E; }
+  .he-flag-title { font-family: 'IBM Plex Mono','IBM Plex Mono',monospace; font-size: 9px; color: rgba(26,26,20,0.45); letter-spacing: 0.06em; margin-bottom: 2px; }
+  .he-flag-val { font-family: 'IBM Plex Mono','IBM Plex Mono',monospace; font-size: 10px; color: #1A1A14; }
+  .he-flag-sub { font-family: 'IBM Plex Mono','IBM Plex Mono',monospace; font-size: 9px; color: rgba(26,26,20,0.38); margin-top: 2px; }
+
+  /* Asset fleet */
+  .he-fleet-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+  .he-asset-card {
+    background: #F8F6F1; border: 0.5px solid rgba(26,26,20,0.09);
+    border-radius: 6px; padding: 14px 16px; position: relative;
+  }
+  .he-asset-dot {
+    position: absolute; top: 12px; right: 12px;
+    width: 6px; height: 6px; border-radius: 50%;
+  }
+  .he-asset-dot.online { background: #1A7A5E; box-shadow: 0 0 5px rgba(26,122,94,0.55); }
+  .he-asset-dot.dispatched { background: #C17B2E; box-shadow: 0 0 5px rgba(193,123,46,0.55); }
+  .he-asset-dot.standby { background: rgba(26,26,20,0.18); }
+  .he-asset-name { font-family: 'Inter',sans-serif; font-weight: 500; font-size: 12px; color: #1A1A14; margin-bottom: 2px; }
+  .he-asset-type { font-family: 'IBM Plex Mono','IBM Plex Mono',monospace; font-size: 8px; color: rgba(26,26,20,0.38); letter-spacing: 0.08em; margin-bottom: 12px; }
+  .he-asset-soc-track { height: 2px; background: rgba(26,26,20,0.09); border-radius: 1px; margin-bottom: 6px; overflow: hidden; }
+  .he-asset-soc-fill { height: 100%; border-radius: 1px; background: #1A7A5E; }
+  .he-asset-soc-fill.low { background: #C17B2E; }
+  .he-asset-nums { display: flex; justify-content: space-between; }
+  .he-asset-num { text-align: right; }
+  .he-asset-num:first-child { text-align: left; }
+  .he-asset-num-k { font-family: 'IBM Plex Mono','IBM Plex Mono',monospace; font-size: 8px; color: rgba(26,26,20,0.33); letter-spacing: 0.1em; }
+  .he-asset-num-v { font-family: 'IBM Plex Mono','IBM Plex Mono',monospace; font-size: 11px; color: #1A1A14; }
+
+  /* Editorial responsive */
+  @media (max-width: 1024px) {
+    .he-header { grid-template-columns: 1fr; gap: 28px; }
+    .he-metrics { grid-template-columns: repeat(2,1fr); }
+    .he-fleet-grid { grid-template-columns: repeat(2,1fr); }
+    .he-risk-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .he-container { padding: 0 20px; }
+    .he-metrics { grid-template-columns: repeat(2,1fr); }
+    .he-fleet-grid { grid-template-columns: repeat(2,1fr); }
+    .he-panel { padding: 16px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="mainNav">
+  <div class="nav-inner">
+    <div class="nav-left" onclick="navigate('#home')">
+      <span class="nav-logo">VoltaOS</span>
+      <span class="nav-badge">AGENTIC DERMS</span>
+    </div>
+    <div class="nav-center">
+      <button class="nav-item" data-route="#product" data-dd="product">Product <span class="chev">⌄</span></button>
+      <button class="nav-item" data-route="#solutions" data-dd="solutions">Solutions <span class="chev">⌄</span></button>
+      <button class="nav-item" data-route="#demo">Demo</button>
+      <button class="nav-item" data-route="#resources" data-dd="resources">Resources <span class="chev">⌄</span></button>
+    </div>
+    <div class="nav-right">
+      <button class="nav-signin" onclick="navigate('#resources')">Sign in</button>
+      <button class="nav-cta" id="navCta">Request access</button>
+    </div>
+  </div>
+</nav>
+
+<div id="app"></div>
+
+<script>
+(function () {
+  // ============ STATE & CLEANUP ============
+  let _rafId = null;
+  let _intervals = [];
+  let _timeouts = [];
+  let _listeners = [];
+  let _renderer = null;
+  let _observers = [];
+  let _chart = null;
+
+  function trackTimeout(t) { _timeouts.push(t); return t; }
+  function trackInterval(i) { _intervals.push(i); return i; }
+  function trackListener(target, event, fn) {
+    target.addEventListener(event, fn);
+    _listeners.push([target, event, fn]);
+  }
+  function trackObserver(o) { _observers.push(o); return o; }
+
+  function tearDown() {
+    if (_rafId) cancelAnimationFrame(_rafId);
+    _rafId = null;
+    _intervals.forEach(clearInterval);
+    _timeouts.forEach(clearTimeout);
+    _listeners.forEach(([t, e, f]) => t.removeEventListener(e, f));
+    _observers.forEach((o) => o.disconnect());
+    _intervals = []; _timeouts = []; _listeners = []; _observers = [];
+    if (_renderer) {
+      try { _renderer.dispose(); } catch(e){}
+      _renderer = null;
+    }
+    if (_chart) {
+      try { _chart.destroy(); } catch(e){}
+      _chart = null;
+    }
+    document.querySelectorAll('.bid-label').forEach((el) => el.remove());
+  }
+
+  // ============ ROUTING ============
+  const routes = {
+    '#home': renderHome,
+    '#product': renderProduct,
+    '#solutions': renderSolutions,
+    '#demo': renderDemo,
+    '#resources': renderResources
+  };
+
+  window.navigate = function (hash) {
+    closeAllDropdowns();
+    if (window.location.hash === hash) {
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    } else {
+      window.location.hash = hash;
+    }
+  };
+
+  function handleHashChange() {
+    const hash = window.location.hash || '#home';
+    const render = routes[hash] || routes['#home'];
+    const app = document.getElementById('app');
+
+    app.style.opacity = '0';
+    app.style.transition = 'opacity 150ms ease';
+
+    setTimeout(() => {
+      tearDown();
+      app.innerHTML = '';
+      render(app);
+      updateActiveNav();
+      app.style.opacity = '1';
+      window.scrollTo(0, 0);
+      initPageAnimations(hash);
+    }, 150);
+  }
+
+  window.addEventListener('hashchange', handleHashChange);
+
+  function updateActiveNav() {
+    const hash = window.location.hash || '#home';
+    document.querySelectorAll('.nav-item').forEach((el) => {
+      el.classList.toggle('active', el.dataset.route === hash);
+    });
+    document.getElementById('mainNav').classList.toggle('home-active', hash === '#home' || !hash);
+  }
+
+  // ============ NAV CTA ============
+  document.getElementById('navCta').addEventListener('click', () => {
+    const hash = window.location.hash || '#home';
+    if (hash === '#home') {
+      const target = document.getElementById('cta');
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      navigate('#home');
+      setTimeout(() => {
+        const target = document.getElementById('cta');
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      }, 250);
+    }
+  });
+
+  // ============ DROPDOWNS ============
+  const dropdownData = {
+    product: [
+      { label: 'CORE', name: 'Bid Intelligence', desc: 'Agent-generated recommendations with full rationale', route: '#product' },
+      { label: 'CORE', name: 'Shadow Mode', desc: '30-day P&L proof before a single live dispatch', route: '#product' },
+      { label: 'CORE', name: 'Settlement Layer', desc: 'Verified attribution and penalty management', route: '#product' },
+      { divider: true },
+      { label: 'COMING SOON', name: 'Live Dispatch', desc: 'Human-approved autonomous market participation', disabled: true }
+    ],
+    solutions: [
+      { label: 'SEGMENT', name: 'VPP Operators', desc: 'Portfolio-level bid optimization across ISO markets', route: '#solutions' },
+      { label: 'SEGMENT', name: 'Aggregators', desc: 'Asset onboarding, constraint management, settlement', route: '#solutions' },
+      { label: 'SEGMENT', name: 'C&I Asset Owners', desc: 'Autopilot revenue for commercial batteries and fleets', route: '#solutions' }
+    ],
+    resources: [
+      { name: 'Documentation', desc: 'API reference and integration guides', route: '#resources' },
+      { name: 'Agent Architecture', desc: 'How the observe→reason→act loop works', route: '#resources' },
+      { name: 'FERC Order 2222 Guide', desc: 'ISO rollout timeline and compliance map', route: '#resources' },
+      { name: 'Changelog', desc: 'What shipped and what\'s coming', route: '#resources' }
+    ]
+  };
+
+  function buildDropdowns() {
+    const nav = document.getElementById('mainNav');
+    Object.keys(dropdownData).forEach((key) => {
+      const dd = document.createElement('div');
+      dd.className = 'dropdown';
+      dd.dataset.dd = key;
+
+      dropdownData[key].forEach((item) => {
+        if (item.divider) {
+          const d = document.createElement('div');
+          d.className = 'dd-divider';
+          dd.appendChild(d);
+          return;
+        }
+        const it = document.createElement('div');
+        it.className = 'dd-item' + (item.disabled ? ' disabled' : '');
+        let html = '';
+        if (item.label) html += `<div class="dd-label">${item.label}</div>`;
+        html += `<div class="dd-name">${item.name}</div>`;
+        html += `<div class="dd-desc">${item.desc}</div>`;
+        it.innerHTML = html;
+        if (!item.disabled && item.route) {
+          it.addEventListener('click', () => {
+            navigate(item.route);
+          });
+        }
+        dd.appendChild(it);
+      });
+
+      nav.appendChild(dd);
+    });
+
+    document.querySelectorAll('.nav-item[data-dd]').forEach((trigger) => {
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const key = trigger.dataset.dd;
+        const dd = document.querySelector(`.dropdown[data-dd="${key}"]`);
+        const isOpen = dd.classList.contains('open');
+        closeAllDropdowns();
+        if (!isOpen) {
+          openDropdown(trigger, dd);
+        }
+      });
+    });
+
+    document.querySelectorAll('.nav-item:not([data-dd])').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        if (trigger.dataset.route) navigate(trigger.dataset.route);
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#mainNav')) closeAllDropdowns();
+    });
+  }
+
+  function openDropdown(trigger, dd) {
+    const rect = trigger.getBoundingClientRect();
+    dd.style.left = rect.left + 'px';
+    dd.classList.add('open');
+    trigger.classList.add('open');
+    anime.remove(dd);
+    anime({
+      targets: dd,
+      opacity: [0, 1],
+      translateY: [-8, 0],
+      duration: 180,
+      easing: 'easeOutQuad'
+    });
+  }
+
+  function closeAllDropdowns() {
+    document.querySelectorAll('.dropdown.open').forEach((dd) => {
+      anime.remove(dd);
+      anime({
+        targets: dd,
+        opacity: 0,
+        translateY: -8,
+        duration: 130,
+        easing: 'easeOutQuad',
+        complete: () => {
+          dd.classList.remove('open');
+          dd.style.opacity = '';
+          dd.style.transform = '';
+        }
+      });
+    });
+    document.querySelectorAll('.nav-item.open').forEach((el) => el.classList.remove('open'));
+  }
+
+  buildDropdowns();
+
+  // ============ HOME PAGE ============
+  function renderHome(app) {
+    const today = new Date().toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }).toUpperCase();
+    app.innerHTML = `
+      <section class="hero-editorial">
+        <div class="he-noise"></div>
+        <div class="he-container">
+
+          <div class="he-header">
+            <div>
+              <div class="he-eyebrow">ERCOT &middot; REAL-TIME INTELLIGENCE &middot; ${today}</div>
+              <h1 class="he-headline">The grid clears.<br><em>VoltaOS positions</em><br>your portfolio first.</h1>
+            </div>
+            <div class="he-right">
+              <p class="he-sub">An agentic intelligence layer for distributed energy portfolios — observing market signals, reasoning across revenue stacks, and dispatching every 15 minutes across every asset.</p>
+              <div class="he-ctas">
+                <a class="he-btn he-btn-primary" onclick="navigate('#demo')">Try the demo →</a>
+                <a class="he-btn he-btn-secondary" onclick="navigate('#product')">See how it works</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="he-metrics">
+            <div class="he-metric" id="hm0">
+              <div class="he-m-label">Fleet Revenue · Today</div>
+              <div class="he-m-val green" id="hmv0">$0</div>
+              <div class="he-m-delta up"><span class="he-pulse"></span>Live · updating</div>
+            </div>
+            <div class="he-metric" id="hm1">
+              <div class="he-m-label">Active Assets</div>
+              <div class="he-m-val" id="hmv1">0</div>
+              <div class="he-m-delta up">↑ 2 vs. yesterday</div>
+            </div>
+            <div class="he-metric" id="hm2">
+              <div class="he-m-label">ERCOT LMP · Real-time</div>
+              <div class="he-m-val" id="hmv2">$0</div>
+              <div class="he-m-delta up">↑ $12 from prev. interval</div>
+            </div>
+            <div class="he-metric" id="hm3">
+              <div class="he-m-label">Agent Decisions · Today</div>
+              <div class="he-m-val" id="hmv3">0</div>
+              <div class="he-m-delta dim">6 auto-approved · 2 review</div>
+            </div>
+          </div>
+
+          <div class="he-dashboard">
+            <div class="he-tabs">
+              <button class="he-tab active" data-tab="revenue">Revenue Stack</button>
+              <button class="he-tab" data-tab="dispatch">Dispatch Plan</button>
+              <button class="he-tab" data-tab="risk">Risk Controls</button>
+              <button class="he-tab" data-tab="fleet">Asset Fleet</button>
+            </div>
+
+            <div class="he-panel active" id="tab-revenue">
+              <div class="he-chart-header">
+                <span class="he-chart-title">24-HOUR REVENUE STACK · ERCOT · ${today}</span>
+                <span class="he-chart-total" id="heTotalRev">$4,381</span>
+              </div>
+              <div class="he-chart-wrap">
+                <canvas id="heRevenueChart"></canvas>
+              </div>
+              <div class="he-chart-legend">
+                <div class="he-legend-item"><div class="he-legend-dot" style="background:#1A7A5E"></div>Energy Arb.</div>
+                <div class="he-legend-item"><div class="he-legend-dot" style="background:#4DAA88"></div>Demand Response</div>
+                <div class="he-legend-item"><div class="he-legend-dot" style="background:#C17B2E"></div>Ancillary</div>
+                <div class="he-legend-item"><div class="he-legend-dot" style="background:#8B9E75"></div>Capacity</div>
+                <div class="he-legend-item"><div class="he-legend-dot" style="background:#D4B89A"></div>Freq. Reg.</div>
+              </div>
+            </div>
+
+            <div class="he-panel" id="tab-dispatch">
+              <table class="he-dispatch-table">
+                <thead><tr>
+                  <th>Time (CT)</th><th>Asset</th><th>Product</th><th>MW</th><th>Floor</th><th>Est. Rev.</th><th>Status</th>
+                </tr></thead>
+                <tbody>
+                  ${[
+                    ['06:00–07:00','Meridian Warehouse','ERCOT RT · Energy','2.8 MW','$45/MWh','$210','dispatched'],
+                    ['09:00–10:00','FleetCo Depot 4','ERCOT · Demand Resp.','0.8 MW','$52/MWh','$185','dispatched'],
+                    ['12:00–13:00','Riverton Cold Store','ERCOT · Ancillary','1.1 MW','$38/MWh','$140','approved'],
+                    ['14:00–16:00','Meridian Warehouse','ERCOT RT · Energy','3.4 MW','$92/MWh','$1,870','approved'],
+                    ['15:00–17:00','NorthPark Mfg.','ERCOT · Demand Resp.','2.4 MW','$78/MWh','$624','pending'],
+                    ['16:00–18:00','FleetCo Depot 4','ERCOT · Ancillary','0.8 MW','$55/MWh','$290','pending'],
+                    ['17:00–19:00','Riverton Cold Store','ERCOT RT · Energy','1.1 MW','$115/MWh','$840','queued'],
+                    ['19:00–20:00','Meridian Warehouse','ERCOT · Ancillary','1.8 MW','$44/MWh','$265','queued'],
+                  ].map(([t,a,p,mw,fl,rv,st]) => `
+                  <tr>
+                    <td style="color:rgba(26,26,20,0.42);font-size:10px">${t}</td>
+                    <td class="he-td-asset">${a}</td>
+                    <td>${p}</td>
+                    <td>${mw}</td>
+                    <td style="color:#1A7A5E">${fl}</td>
+                    <td style="color:#1A1A14;font-weight:500">${rv}</td>
+                    <td><span class="he-sp ${st}">${st.toUpperCase()}</span></td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="he-panel" id="tab-risk">
+              <div class="he-risk-grid">
+                <div class="he-risk-col">
+                  <div class="he-risk-col-head">Operator Limits</div>
+                  ${[
+                    ['SOC FLOOR','20% — all assets','ok'],
+                    ['CYCLE CAP','2 / day','ok'],
+                    ['BACKUP RESERVE','4 hours','ok'],
+                    ['DEGRAD. LIMIT','$4.50 / cycle max','ok'],
+                    ['POSITION LIMIT','8.4 MW total','ok'],
+                  ].map(([k,v,c]) => `<div class="he-risk-row"><span class="he-risk-k">${k}</span><span class="he-risk-v ${c}">${v}</span></div>`).join('')}
+                </div>
+                <div class="he-risk-col">
+                  <div class="he-risk-col-head">Market Flags</div>
+                  <div class="he-flag"><div class="he-flag-dot ok"></div><div><div class="he-flag-title">CUSTOMER OPT-OUTS</div><div class="he-flag-val">3 active — Riverton, NorthPark, FleetCo</div><div class="he-flag-sub">Excluded from 16:00–18:00 window</div></div></div>
+                  <div class="he-flag"><div class="he-flag-dot warn"></div><div><div class="he-flag-title">WEATHER FLAG</div><div class="he-flag-val">Wind ramp −1.2 GW forecast @ 16:00</div><div class="he-flag-sub">LMP spike probability elevated → 78%</div></div></div>
+                  <div class="he-flag"><div class="he-flag-dot ok"></div><div><div class="he-flag-title">ERCOT ORDC</div><div class="he-flag-val">Operating reserve demand curve active</div><div class="he-flag-sub">RTOLCAP $5,000/MWh ceiling in effect</div></div></div>
+                  <div class="he-flag"><div class="he-flag-dot ok"></div><div><div class="he-flag-title">SETTLEMENT PERIOD</div><div class="he-flag-val">3 events pending reconciliation</div><div class="he-flag-sub">May 8 · 96.4% avg. performance</div></div></div>
+                </div>
+                <div class="he-risk-col">
+                  <div class="he-risk-col-head">Agent Status</div>
+                  ${[
+                    ['CYCLE COUNT','847 today','ok'],
+                    ['NEXT WINDOW','13 min','ok'],
+                    ['AUTO-APPROVED','6 bids','ok'],
+                    ['HUMAN REVIEW','2 bids','warn'],
+                    ['CONSTRAINT HITS','0 violations','ok'],
+                  ].map(([k,v,c]) => `<div class="he-risk-row"><span class="he-risk-k">${k}</span><span class="he-risk-v ${c}">${v}</span></div>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="he-panel" id="tab-fleet">
+              <div class="he-fleet-grid">
+                ${[
+                  {n:'Meridian Warehouse',t:'BATTERY · 4.0 MW',soc:71,st:'dispatched',rev:'$2,080'},
+                  {n:'Riverton Cold Store',t:'HVAC FLEX · 1.2 MW',soc:100,st:'online',rev:'$325'},
+                  {n:'NorthPark Mfg.',t:'BATTERY · 3.0 MW',soc:54,st:'online',rev:'$890'},
+                  {n:'FleetCo Depot 4',t:'EV FLEET · 1.0 MW',soc:83,st:'online',rev:'$475'},
+                  {n:'Garland Solar+',t:'BATTERY · 2.0 MW',soc:91,st:'online',rev:'$210'},
+                  {n:'Austin Micro VPP',t:'MULTI-ASSET · 5.0 MW',soc:62,st:'standby',rev:'$0'},
+                  {n:'Cedar Park Fleet',t:'EV FLEET · 1.5 MW',soc:78,st:'standby',rev:'$0'},
+                  {n:'Pflugerville Batt.',t:'BATTERY · 2.5 MW',soc:44,st:'dispatched',rev:'$1,240'},
+                ].map(a => `
+                <div class="he-asset-card">
+                  <div class="he-asset-dot ${a.st}"></div>
+                  <div class="he-asset-name">${a.n}</div>
+                  <div class="he-asset-type">${a.t}</div>
+                  <div class="he-asset-soc-track"><div class="he-asset-soc-fill${a.soc<30?' low':''}" style="width:${a.soc}%"></div></div>
+                  <div class="he-asset-nums">
+                    <div class="he-asset-num"><div class="he-asset-num-k">SOC</div><div class="he-asset-num-v">${a.soc}%</div></div>
+                    <div class="he-asset-num"><div class="he-asset-num-k">TODAY</div><div class="he-asset-num-v">${a.rev}</div></div>
+                  </div>
+                </div>`).join('')}
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <div><div class="section-eyebrow"><span class="num">// 01</span><span>The agent loop</span></div></div>
+            <div>
+              <h2 class="section-title">The observe → reason → act loop.</h2>
+              <p class="section-subtitle" style="margin-top:14px">SIX STAGES · ONE CONTINUOUS CYCLE</p>
+            </div>
+          </div>
+          <div class="stages-grid">
+            ${[
+              ['01','Observe','Ingest asset telemetry, market prices, weather, and grid signals in real time.'],
+              ['02','Forecast','Predict LMP spikes, load curves, and opt-out risk across a 4-hour horizon.'],
+              ['03','Reason','Weigh revenue stacks, degradation cost, backup reserve, and customer constraints.'],
+              ['04','Act','Generate bids, dispatch assets, and route high-risk decisions to human approval.'],
+              ['05','Measure','Verify delivery against commitments. Attribute revenue. Flag underperformance.'],
+              ['06','Learn','Update strategy models based on outcomes. Every cycle compounds the advantage.']
+            ].map(([n,name,desc]) => `
+              <div class="stage-card">
+                <div class="stage-num">${n}</div>
+                <div class="stage-name">${name}</div>
+                <div class="stage-desc">${desc}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+      <hr class="rule"/>
+
+      <section class="section">
+        <div class="container">
+          <div class="metrics-card">
+            <div>
+              <div class="metrics-tag">SHADOW MODE · VERIFIED</div>
+              <h3 class="metrics-headline"><span class="pct">44%</span> more revenue. Proven in shadow mode before a single live dispatch.</h3>
+              <p class="metrics-sub">Run alongside your existing system. We show you what we would have done. You flip the switch when you trust the numbers.</p>
+            </div>
+            <div class="compare-table">
+              <div class="ct-header">
+                <div>Revenue stream</div><div>Agent</div><div>Baseline</div><div>Delta</div>
+              </div>
+              <div class="ct-row"><div>Energy arbitrage</div><div>$12,840</div><div>$9,210</div><div class="delta delta-val" data-target="39">+0%</div></div>
+              <div class="ct-row"><div>Demand response</div><div>$5,620</div><div>$5,100</div><div class="delta delta-val" data-target="10">+0%</div></div>
+              <div class="ct-row"><div>Ancillary services</div><div>$3,190</div><div>$0</div><div><span class="new-tag">NEW</span></div></div>
+              <div class="ct-row"><div>Capacity revenue</div><div>$2,410</div><div>$2,410</div><div class="dash">—</div></div>
+              <div class="ct-row total"><div>TOTAL</div><div>$24,060</div><div>$16,720</div><div class="delta delta-val" data-target="44">+0%</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <hr class="rule"/>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <div><div class="section-eyebrow"><span class="num">// 02</span><span>Platform</span></div></div>
+            <div>
+              <h2 class="section-title">Built for operators who can't afford a black box.</h2>
+              <p class="section-subtitle" style="margin-top:14px">HARDWARE · EXPLAINABILITY · CONSTRAINTS</p>
+            </div>
+          </div>
+          <div class="features-grid">
+            <div class="feature-col">
+              <div class="feature-icon"><div class="icon-rings"></div></div>
+              <div class="feature-name">Hardware-agnostic</div>
+              <p class="feature-desc">Connects to any DER — batteries, EV fleets, HVAC, solar, flexible compute. We talk to the asset's protocol (OpenADR, IEEE 2030.5, Modbus, OCPP). You see one unified fleet.</p>
+              <a class="feature-link" onclick="navigate('#product')">learn more <span>→</span></a>
+            </div>
+            <div class="feature-col">
+              <div class="feature-icon"><div class="icon-bars"><span data-h="55"></span><span data-h="80"></span><span data-h="35"></span><span data-h="100"></span></div></div>
+              <div class="feature-name">Explainable by design</div>
+              <p class="feature-desc">Every dispatch decision includes its rationale — assets considered, constraints applied, alternatives rejected. Not a black box. A co-pilot you can audit.</p>
+              <a class="feature-link" onclick="navigate('#demo')">try it live <span>→</span></a>
+            </div>
+            <div class="feature-col">
+              <div class="feature-icon"><div class="icon-lock"></div></div>
+              <div class="feature-name">Built-in constraint engine</div>
+              <p class="feature-desc">Hard limits that the agent cannot violate: SOC floors, backup reserve thresholds, degradation caps, customer comfort windows. The autonomy operates inside a defined box.</p>
+              <a class="feature-link" onclick="navigate('#product')">learn more <span>→</span></a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <hr class="rule"/>
+
+      <section class="section markets-section">
+        <div class="container">
+          <div class="section-eyebrow" style="justify-content:center"><span class="num">// 03</span><span>Coverage</span></div>
+          <h2 class="section-title">Five markets. One agent.</h2>
+          <p class="section-subtitle">ISO/RTO COVERAGE · FERC ORDER 2222 COMPLIANT</p>
+          <div class="pills">
+            <span class="pill">ERCOT</span><span class="pill">CAISO</span><span class="pill">PJM</span><span class="pill">NYISO</span><span class="pill">MISO</span>
+          </div>
+          <p class="markets-note">FERC Order 2222 unlocks wholesale market access for distributed energy aggregations across every U.S. ISO. CAISO completed its rollout in 2024. NYISO targets 2026, with PJM following in 2028 and MISO phasing in between 2027 and 2029. We're already integrated where it counts.</p>
+        </div>
+      </section>
+
+      <section class="cta-block" id="cta">
+        <div class="container">
+          <h2>Ready to run shadow mode?</h2>
+          <p>Onboard in 48 hours. No dispatch risk on day one.</p>
+          <a class="cta cta-primary" onclick="navigate('#demo')">Request access <span class="arrow">→</span></a>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <div class="nav-logo">VoltaOS</div>
+          <div class="footer-center">© 2026 VoltaOS</div>
+          <div class="footer-right">Built for grid operators.</div>
+        </div>
+      </footer>
+    `;
+    initHeroDashboard();
+  }
+
+  // ============ HERO DASHBOARD ============
+  function initHeroDashboard() {
+    // Tab switching
+    const tabs = document.querySelectorAll('.he-tab');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.tab;
+        document.querySelectorAll('.he-tab').forEach((t) => t.classList.remove('active'));
+        document.querySelectorAll('.he-panel').forEach((p) => p.classList.remove('active'));
+        tab.classList.add('active');
+        const panel = document.getElementById('tab-' + target);
+        if (panel) panel.classList.add('active');
+        if (target === 'revenue') {
+          trackTimeout(setTimeout(() => initRevenueChart(true), 0));
+        }
+      });
+    });
+    trackTimeout(setTimeout(initRevenueChart, 80));
+  }
+
+  function initRevenueChart(rerender) {
+    const canvas = document.getElementById('heRevenueChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+
+    if (_chart) { try { _chart.destroy(); } catch(e){} _chart = null; }
+
+    const labels = Array.from({length:24}, (_,i) => i + ':00');
+    const datasets = [
+      { label:'Energy Arb.',     data:[0,0,0,0,0,0,80,120,160,140,100,80,60,80,200,380,420,360,240,160,120,60,20,0],   backgroundColor:'#1A7A5E', borderRadius:2, borderSkipped:false },
+      { label:'Demand Response', data:[0,0,0,0,0,0,40,80,60,40,30,20,30,60,120,180,200,160,120,80,40,20,0,0],         backgroundColor:'#4DAA88', borderRadius:2, borderSkipped:false },
+      { label:'Ancillary',       data:[20,20,20,20,20,20,30,40,60,80,60,40,30,40,80,140,160,140,100,60,40,30,20,20],  backgroundColor:'#C17B2E', borderRadius:2, borderSkipped:false },
+      { label:'Capacity',        data:[30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30],      backgroundColor:'#8B9E75', borderRadius:2, borderSkipped:false },
+      { label:'Freq. Reg.',      data:[10,10,10,8,8,10,12,15,18,20,18,16,14,16,24,35,40,38,30,22,16,12,10,10],        backgroundColor:'#D4B89A', borderRadius:2, borderSkipped:false },
+    ];
+
+    _chart = new Chart(canvas, {
+      type: 'bar',
+      data: { labels, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: {
+          duration: rerender ? 400 : 900,
+          delay: rerender ? 0 : (ctx) => ctx.dataIndex * 16,
+          easing: 'easeOutQuart',
+          onComplete: () => addChartMarkers(),
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: 'rgba(26,26,20,0.92)',
+            titleFont: { family:"'IBM Plex Mono','IBM Plex Mono',monospace", size:10 },
+            bodyFont:  { family:"'IBM Plex Mono','IBM Plex Mono',monospace", size:10 },
+            titleColor: 'rgba(240,237,230,0.55)',
+            bodyColor:  '#F0EDE6',
+            borderColor: 'rgba(26,26,20,0.2)',
+            borderWidth: 1, padding: 10, cornerRadius: 4,
+            callbacks: {
+              title: (items) => items[0].label,
+              label: (item) => ` ${item.dataset.label}: $${item.raw}`,
+            }
+          }
+        },
+        scales: {
+          x: {
+            stacked: true,
+            grid: { display: false },
+            border: { display: false },
+            ticks: {
+              font: { family:"'IBM Plex Mono','IBM Plex Mono',monospace", size:9 },
+              color: 'rgba(26,26,20,0.32)',
+              maxTicksLimit: 12, maxRotation: 0,
+            }
+          },
+          y: {
+            stacked: true,
+            grid: { color: 'rgba(26,26,20,0.055)' },
+            border: { display: false },
+            ticks: {
+              font: { family:"'IBM Plex Mono','IBM Plex Mono',monospace", size:9 },
+              color: 'rgba(26,26,20,0.32)',
+              callback: (v) => '$' + v,
+              maxTicksLimit: 6,
+            }
+          }
+        }
+      }
+    });
+  }
+
+  function addChartMarkers() {
+    if (!_chart) return;
+    const wrap = document.querySelector('.he-chart-wrap');
+    if (!wrap) return;
+    wrap.querySelectorAll('.he-marker-line').forEach((el) => el.remove());
+    const ca = _chart.chartArea;
+    if (!ca) return;
+    const w = ca.right - ca.left;
+    [{idx:14, label:'PEAK'}, {idx:17, label:'EVENING'}].forEach(({idx, label}) => {
+      const x = ca.left + (idx / 24) * w;
+      const line = document.createElement('div');
+      line.className = 'he-marker-line';
+      line.style.cssText = `left:${x}px;top:${ca.top}px;height:${ca.bottom - ca.top}px`;
+      const sp = document.createElement('span');
+      sp.textContent = label;
+      line.appendChild(sp);
+      wrap.appendChild(line);
+    });
+  }
+
+  // ============ PRODUCT PAGE ============
+  function inlineBidCard() {
+    return `
+      <div class="inline-panel">
+        <div class="ip-chrome">
+          <div class="ip-dots"><span class="ip-dot r"></span><span class="ip-dot y"></span><span class="ip-dot g"></span></div>
+          <div class="ip-url">voltaos.io/dispatch/queue</div>
+        </div>
+        <div class="ip-status">
+          <div class="l">DISPATCH QUEUE</div>
+          <div class="r"><span class="pulse"></span><span>Cycle 847 · 14:33 CT</span></div>
+        </div>
+        <div class="ip-body">
+          <div class="ip-bid">
+            <div class="ip-bid-head">
+              <div class="ip-bid-asset">
+                <div class="name">Meridian Warehouse · Battery</div>
+                <div class="market">ERCOT RT · 15:00–17:00 CT</div>
+              </div>
+              <div class="ip-bid-meta">
+                <span class="ip-risk">MED RISK</span>
+                <span class="ip-spec">3.4 MW · $92/MWh</span>
+              </div>
+            </div>
+            <div class="ip-rev">
+              <span class="label">EXPECTED REVENUE</span>
+              <span class="val">$1,870 <span>/event</span></span>
+            </div>
+            <div class="ip-rationale">
+              LMP spike probability <span class="em">78%</span> at 16:00. Battery 7 excluded — degradation cost <span class="am">$4.20/cycle</span> exceeds spread below $85.
+            </div>
+            <div class="ip-tags-wrap">
+              <div class="ip-tags-label">CONSTRAINTS APPLIED</div>
+              <div class="ip-tags">
+                <span class="ip-tag">SOC ≥ 20%</span>
+                <span class="ip-tag">Backup 4h</span>
+                <span class="ip-tag">Max 1 cyc/day</span>
+              </div>
+            </div>
+            <div class="ip-actions">
+              <span class="meta">Alternatives: 3</span>
+              <div class="btns">
+                <button class="ip-btn decline">DECLINE</button>
+                <button class="ip-btn approve">APPROVE</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function inlineShadowCard() {
+    return `
+      <div class="inline-panel">
+        <div class="ip-chrome">
+          <div class="ip-dots"><span class="ip-dot r"></span><span class="ip-dot y"></span><span class="ip-dot g"></span></div>
+          <div class="ip-url">voltaos.io/portfolio/shadow-mode</div>
+        </div>
+        <div class="ip-status">
+          <div class="l">SHADOW MODE · 30D</div>
+          <div class="r">Agent vs. baseline · ERCOT</div>
+        </div>
+        <div class="ip-body">
+          <div class="ip-metric-row">
+            <div class="ip-metric"><div class="l">AGENT</div><div class="v">$24,060</div><div class="s">30-day</div></div>
+            <div class="ip-metric"><div class="l">BASELINE</div><div class="v dim">$16,720</div><div class="s">current</div></div>
+            <div class="ip-metric"><div class="l">DELTA</div><div class="v up">+$7,340</div><div class="s up">+44%</div></div>
+          </div>
+          <div class="ip-table">
+            <div class="ip-tr h"><div>Stream</div><div>Agent</div><div>Baseline</div><div>Δ</div></div>
+            <div class="ip-tr"><div class="stream">Energy arb.</div><div class="ag">$12,840</div><div class="ba">$9,210</div><div class="dl">+39%</div></div>
+            <div class="ip-tr"><div class="stream">Demand resp.</div><div class="ag">$5,620</div><div class="ba">$5,100</div><div class="dl">+10%</div></div>
+            <div class="ip-tr"><div class="stream">Ancillary</div><div class="ag">$3,190</div><div class="ba">$0</div><div><span class="ip-new">NEW</span></div></div>
+            <div class="ip-tr"><div class="stream">Capacity</div><div class="ag">$2,410</div><div class="ba">$2,410</div><div style="color:#9A9A90">—</div></div>
+            <div class="ip-tr tot"><div class="stream">Total</div><div class="ag">$24,060</div><div class="ba">$16,720</div><div class="dl">+44%</div></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function inlineSettlementCard() {
+    return `
+      <div class="inline-panel">
+        <div class="ip-chrome">
+          <div class="ip-dots"><span class="ip-dot r"></span><span class="ip-dot y"></span><span class="ip-dot g"></span></div>
+          <div class="ip-url">voltaos.io/settlement/2026-05-07</div>
+        </div>
+        <div class="ip-status">
+          <div class="l">SETTLEMENT · MAY 7 2026</div>
+          <div class="r"><span style="color:#1A7A5E">RECONCILED</span></div>
+        </div>
+        <div class="ip-body">
+          <div class="ip-metric-row">
+            <div class="ip-metric"><div class="l">COMMITTED</div><div class="v">8.4 MW</div><div class="s">DA position</div></div>
+            <div class="ip-metric"><div class="l">DELIVERED</div><div class="v dim">8.1 MW</div><div class="s">verified</div></div>
+            <div class="ip-metric"><div class="l">PERF</div><div class="v" style="color:#EF9F27">96.4%</div><div class="s" style="color:#EF9F27">−0.3 MW</div></div>
+          </div>
+          <div class="ip-bar"><div class="ip-bar-d"></div><div class="ip-bar-s"></div></div>
+          <div class="ip-bar-labels"><span class="l">8.1 MW delivered</span><span class="r">0.3 MW shortfall</span></div>
+          <div style="margin-top:14px">
+            <div class="ip-asset-row h"><div>Asset</div><div>Committed</div><div>Performance</div><div>Status</div></div>
+            <div class="ip-asset-row">
+              <div><div class="a-name">Meridian Warehouse</div><div class="a-sub">Battery · Site 1</div></div>
+              <div>3.4 MW</div><div class="perf-up">100%</div><div><span class="ip-status-pill ok">SETTLED</span></div>
+            </div>
+            <div class="ip-asset-row">
+              <div><div class="a-name">Riverton Cold Store</div><div class="a-sub">HVAC · Site 2</div></div>
+              <div>1.1 MW</div><div class="perf-up">100%</div><div><span class="ip-status-pill ok">SETTLED</span></div>
+            </div>
+            <div class="ip-asset-row flag">
+              <div><div class="a-name">NorthPark Mfg</div><div class="a-sub">Battery · Site 3</div></div>
+              <div>2.4 MW</div><div class="perf-down">87.5%</div><div><span class="ip-status-pill warn">UNDER</span></div>
+            </div>
+            <div class="ip-asset-row">
+              <div><div class="a-name">FleetCo Depot 4</div><div class="a-sub">EV Fleet · Site 4</div></div>
+              <div>0.8 MW</div><div class="perf-up">100%</div><div><span class="ip-status-pill ok">SETTLED</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderProduct(app) {
+    app.innerHTML = `
+      <div class="page">
+        <div class="page-inner">
+          <div class="page-hero">
+            <div class="eyebrow product-anim">PRODUCT</div>
+            <h1 class="page-headline product-anim">Three modules.<br/>One agent loop.</h1>
+            <p class="page-subhead product-anim">Each module is independently valuable. Together they compound into a strategy that improves every 15 minutes.</p>
+          </div>
+
+          <div class="feature-row" id="prow1">
+            <div>
+              <div class="module-label">01 / BID INTELLIGENCE</div>
+              <h2 class="module-headline">The agent tells you what to bid and exactly why.</h2>
+              <p class="module-body">Most operators run static price thresholds. VoltaOS reasons across degradation cost, ancillary opportunity, opt-out probability, and backup reserve simultaneously — every 15 minutes.</p>
+              <ul class="module-bullets">
+                <li>Multi-objective reasoning across 6 revenue stacks</li>
+                <li>Hard constraint enforcement before bid fires</li>
+                <li>Human approval queue with full rationale</li>
+                <li>Auto-approve low-risk bids, escalate high-risk</li>
+              </ul>
+            </div>
+            <div>${inlineBidCard()}</div>
+          </div>
+
+          <hr style="border:none;border-top:0.5px solid rgba(26,122,94,0.08);"/>
+
+          <div class="feature-row reverse" id="prow2">
+            <div>${inlineShadowCard()}</div>
+            <div>
+              <div class="module-label">02 / SHADOW MODE</div>
+              <h2 class="module-headline">Prove it before you trust it.</h2>
+              <p class="module-body">Run alongside your existing strategy for 30 days. VoltaOS shows exactly what it would have bid, what it would have earned, and which revenue stacks you're currently missing. No dispatch, no risk, no regulatory exposure.</p>
+              <ul class="module-bullets">
+                <li>Day-by-day P&L comparison vs. current strategy</li>
+                <li>New revenue stack identification (ancillary, capacity)</li>
+                <li>Backtested against live ISO market data</li>
+                <li>One-click switch to live dispatch when ready</li>
+              </ul>
+            </div>
+          </div>
+
+          <hr style="border:none;border-top:0.5px solid rgba(26,122,94,0.08);"/>
+
+          <div class="feature-row" id="prow3">
+            <div>
+              <div class="module-label">03 / SETTLEMENT LAYER</div>
+              <h2 class="module-headline">Auditable attribution down to the asset.</h2>
+              <p class="module-body">Every dispatch event produces a verified settlement record — committed vs. delivered, penalty attribution, revenue waterfall, and root cause analysis for any shortfall. Built for ISO audits and customer reporting.</p>
+              <ul class="module-bullets">
+                <li>15-minute interval meter verification</li>
+                <li>Per-asset performance and revenue attribution</li>
+                <li>Automated penalty detection and root cause</li>
+                <li>Customer-facing revenue reports</li>
+              </ul>
+            </div>
+            <div>${inlineSettlementCard()}</div>
+          </div>
+
+          <div class="cta-block" id="cta">
+            <h2>Ready to run shadow mode?</h2>
+            <p>Onboard in 48 hours. No dispatch risk on day one.</p>
+            <a class="cta cta-primary" onclick="navigate('#demo')" style="opacity:1;transform:none">Request access <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ============ SOLUTIONS PAGE ============
+  function painGrid(rows) {
+    return `
+      <div class="pain-grid">
+        <div class="ph">CURRENT PAIN</div>
+        <div class="ph">WITH VOLTAOS</div>
+        ${rows.map(([p, s]) => `
+          <div class="pain-row pain">${p}</div>
+          <div class="pain-row sol">${s}</div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderSolutions(app) {
+    app.innerHTML = `
+      <div class="page">
+        <div class="page-inner">
+          <div class="page-hero">
+            <div class="eyebrow sol-anim">SOLUTIONS</div>
+            <h1 class="page-headline sol-anim">Built for operators,<br/>not asset owners.</h1>
+            <p class="page-subhead sol-anim">VoltaOS is a B2B infrastructure layer. Your buyers know what LMP means. We don't explain the grid — we help you win in it.</p>
+          </div>
+
+          <div class="solution-card">
+            <div class="seg-label">VPP OPERATORS</div>
+            <h2 class="sol-headline">Stop leaving ancillary revenue on the table.</h2>
+            <p class="sol-body">Your DERMS controls the assets. VoltaOS decides the optimal revenue stack allocation across energy, capacity, ancillary, and DR — every dispatch window, every ISO.</p>
+            ${painGrid([
+              ['Static price thresholds', 'Multi-objective agent reasoning'],
+              ['Manual ancillary enrollment', 'Automated stack optimization'],
+              ['Offline backtesting', 'Live shadow mode proof'],
+              ['Spreadsheet settlement', 'Auditable attribution layer']
+            ])}
+          </div>
+
+          <div class="solution-card">
+            <div class="seg-label">AGGREGATORS</div>
+            <h2 class="sol-headline">Scale your portfolio without scaling your ops team.</h2>
+            <p class="sol-body">Each new asset type, each new ISO, each new customer constraint — VoltaOS handles the reasoning layer so your team handles the relationships.</p>
+            ${painGrid([
+              ['Manual constraint management per customer', 'Natural language constraint interface'],
+              ['ISO-specific bidding expertise required', 'Market-agnostic agent layer'],
+              ['Performance penalty exposure', 'Pre-dispatch constraint validation'],
+              ['Opaque customer reporting', 'Auditable per-asset P&L']
+            ])}
+          </div>
+
+          <div class="solution-card">
+            <div class="seg-label">C&I ASSET OWNERS</div>
+            <h2 class="sol-headline">Your battery should be earning. It probably isn't.</h2>
+            <p class="sol-body">Schools, warehouses, manufacturers — you bought a battery for bill savings. VoltaOS adds wholesale market participation on top, fully managed, shadow mode first.</p>
+            ${painGrid([
+              ['No wholesale market expertise', 'Agent handles bidding automatically'],
+              ['Single revenue stream (bill savings)', 'Stacked: arbitrage + DR + ancillary'],
+              ['Hardware vendor lock-in', 'Hardware-agnostic, any battery'],
+              ['No performance visibility', 'Daily P&L report per asset']
+            ])}
+          </div>
+
+          <div class="stats-row">
+            <div><div class="stat-num">5 ISOs</div><div class="stat-lbl">ERCOT · CAISO · PJM · NYISO · MISO</div></div>
+            <div><div class="stat-num">Any hardware</div><div class="stat-lbl">OPENADR · IEEE 2030.5 · MODBUS · OCPP</div></div>
+            <div><div class="stat-num">48hr onboarding</div><div class="stat-lbl">SHADOW MODE START · NO DISPATCH RISK</div></div>
+          </div>
+
+          <div class="cta-block">
+            <h2>Map VoltaOS to your portfolio.</h2>
+            <p>30-minute call. We'll show you what revenue stacks you're missing.</p>
+            <a class="cta cta-primary" onclick="navigate('#demo')" style="opacity:1;transform:none">Request access <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ============ DEMO PAGE ============
+  function renderDemo(app) {
+    app.innerHTML = `
+      <div class="page">
+        <div class="page-inner">
+          <div class="page-hero">
+            <div class="eyebrow demo-anim">LIVE DEMO</div>
+            <h1 class="page-headline demo-anim">Run the agent.</h1>
+            <p class="page-subhead demo-anim">Real inputs. Real Claude reasoning. Actual bid recommendation with rationale — generated live, not templated.</p>
+          </div>
+
+          <div class="demo-grid">
+            <div class="demo-panel" id="demoInputs">
+              <div class="demo-panel-title">CONFIGURE YOUR ASSET</div>
+
+              <div class="demo-input">
+                <label>ASSET TYPE</label>
+                <select id="d_asset">
+                  <option>Commercial Battery</option>
+                  <option>EV Fleet</option>
+                  <option>Flex HVAC</option>
+                  <option>Industrial Load</option>
+                </select>
+              </div>
+
+              <div class="demo-input">
+                <label>MARKET</label>
+                <select id="d_market">
+                  <option>ERCOT</option><option>CAISO</option><option>PJM</option><option>NYISO</option><option>MISO</option>
+                </select>
+              </div>
+
+              <div class="demo-input">
+                <label>OPERATOR CONSTRAINT</label>
+                <input id="d_constraint" type="text" maxlength="120" placeholder="e.g. keep 4h backup, no dispatch after 6pm" />
+              </div>
+
+              <div class="demo-key">
+                <div class="demo-input">
+                  <label>ANTHROPIC API KEY (stored locally)</label>
+                  <input id="d_apikey" type="password" placeholder="sk-ant-..." />
+                </div>
+              </div>
+
+              <button class="demo-run" id="d_run">Run agent cycle →</button>
+              <div class="demo-status" id="d_status"></div>
+            </div>
+
+            <div class="demo-output" id="demoOutput">
+              <div class="demo-placeholder">Agent output appears here</div>
+            </div>
+          </div>
+
+          <div class="demo-context">
+            <div class="demo-ctx-card">
+              <h4>Real reasoning</h4>
+              <p>Claude reasons from actual ISO market structure, not templates. Change the constraint — get a different recommendation.</p>
+            </div>
+            <div class="demo-ctx-card">
+              <h4>Same engine, production</h4>
+              <p>The live product uses the same agent loop, connected to real telemetry, ISO APIs, and your DERMS.</p>
+            </div>
+            <div class="demo-ctx-card">
+              <h4>Shadow mode first</h4>
+              <p>In production, every recommendation goes through 30 days of shadow validation before live dispatch.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const apiKeyInput = document.getElementById('d_apikey');
+    const savedKey = localStorage.getItem('voltaos_anthropic_key') || '';
+    apiKeyInput.value = savedKey;
+    apiKeyInput.addEventListener('input', () => {
+      localStorage.setItem('voltaos_anthropic_key', apiKeyInput.value.trim());
+    });
+
+    document.getElementById('d_run').addEventListener('click', runAgent);
+  }
+
+  async function runAgent() {
+    const btn = document.getElementById('d_run');
+    const status = document.getElementById('d_status');
+    const output = document.getElementById('demoOutput');
+    const apiKey = (document.getElementById('d_apikey').value || '').trim();
+    const asset = document.getElementById('d_asset').value;
+    const market = document.getElementById('d_market').value;
+    const constraint = document.getElementById('d_constraint').value.trim();
+
+    btn.disabled = true;
+    btn.textContent = 'Agent reasoning...';
+    status.classList.remove('error');
+    status.innerHTML = '<span class="spin"></span><span>Observing market conditions...</span>';
+
+    const messages = [
+      'Observing market conditions...',
+      'Forecasting LMP curve...',
+      'Reasoning across revenue stacks...',
+      'Applying constraint envelope...',
+      'Generating bid recommendation...'
+    ];
+    let mi = 0;
+    const cycler = setInterval(() => {
+      mi = (mi + 1) % messages.length;
+      const span = status.querySelector('span:last-child');
+      if (span) span.textContent = messages[mi];
+    }, 800);
+
+    const showError = (msg) => {
+      clearInterval(cycler);
+      status.classList.add('error');
+      status.innerHTML = msg;
+      btn.disabled = false;
+      btn.textContent = 'Run agent cycle →';
+      output.innerHTML = `<div class="demo-placeholder" style="color:rgba(239,159,39,0.6);border-color:rgba(239,159,39,0.25)">Agent unavailable — check console</div>`;
+    };
+
+    if (!apiKey) {
+      showError('Add your Anthropic API key above to run live.');
+      return;
+    }
+
+    const ctTime = new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago' });
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          system: `You are VoltaOS, an agentic energy market intelligence system for VPP operators and aggregators. You reason like a senior energy trader with deep knowledge of ISO markets, battery degradation economics, ancillary service products, and demand response programs.
+
+When given an asset type, market, and operator constraint, you output a bid recommendation in this EXACT JSON format with no other text, no markdown, no backticks:
+
+{
+  "asset": "[asset type] · [market]",
+  "window": "[HH:MM–HH:MM CT today]",
+  "product": "[ERCOT RT / CAISO DAM / PJM RegUp / etc]",
+  "mw": "[realistic MW amount as string]",
+  "price_floor": "[realistic $/MWh as string]",
+  "expected_revenue": "[realistic $ amount as string]",
+  "risk": "low|medium|high",
+  "rationale": "[2-3 sentences of real trading rationale referencing actual market dynamics, price signals, and the operator constraint provided]",
+  "constraints_applied": ["constraint 1", "constraint 2", "constraint 3"],
+  "alternatives_rejected": ["alternative 1 — reason", "alternative 2 — reason"]
+}`,
+          messages: [{
+            role: 'user',
+            content: `Asset: ${asset}\nMarket: ${market}\nOperator constraint: ${constraint || 'none specified'}\nCurrent time: ${ctTime} CT\nGenerate a bid recommendation.`
+          }]
+        })
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        console.error('Anthropic API error:', res.status, errText);
+        showError('Agent unavailable — check console');
+        return;
+      }
+
+      const data = await res.json();
+      const text = (data.content && data.content[0] && data.content[0].text) || '';
+      let parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch (e) {
+        const match = text.match(/\{[\s\S]*\}/);
+        if (match) {
+          try { parsed = JSON.parse(match[0]); } catch (e2) { console.error(e2); }
+        }
+      }
+      if (!parsed) {
+        console.error('Could not parse JSON from:', text);
+        showError('Agent unavailable — check console');
+        return;
+      }
+
+      clearInterval(cycler);
+      status.innerHTML = '';
+      btn.disabled = false;
+      btn.textContent = 'Run agent cycle →';
+      renderAgentOutput(output, parsed);
+    } catch (e) {
+      console.error(e);
+      showError('Agent unavailable — check console');
+    }
+  }
+
+  function renderAgentOutput(output, p) {
+    const riskClass = (p.risk || 'medium').toLowerCase();
+    const riskLabel = { low: 'LOW RISK', medium: 'MED RISK', high: 'HIGH RISK' }[riskClass] || 'MED RISK';
+    const riskColor = riskClass === 'low' ? '#1A7A5E' : (riskClass === 'high' ? '#FF5F57' : '#EF9F27');
+    const riskBg = riskClass === 'low' ? 'rgba(26,122,94,0.08)' : (riskClass === 'high' ? 'rgba(255,95,87,0.12)' : 'rgba(186,117,23,0.15)');
+    const riskBorder = riskClass === 'low' ? 'rgba(26,122,94,0.3)' : (riskClass === 'high' ? 'rgba(255,95,87,0.4)' : 'rgba(239,159,39,0.3)');
+
+    const constraints = (p.constraints_applied || []).map((c) => `<span class="ip-tag">${escapeHtml(c)}</span>`).join('');
+    const alternatives = (p.alternatives_rejected || []).map((a) => `<div style="font-family:var(--font-mono);font-size:11px;color:#9A9A90;text-decoration:line-through;text-decoration-color:#9A9A90;padding:3px 0">${escapeHtml(a)}</div>`).join('');
+
+    const words = (p.rationale || '').split(/\s+/);
+    const rationaleHtml = words.map((w) => `<span class="word-reveal">${escapeHtml(w)}</span>`).join(' ');
+
+    output.innerHTML = `
+      <div style="padding:4px">
+        <div class="ip-bid" style="background:#F5F2EC">
+          <div class="ip-bid-head" style="padding:14px 16px">
+            <div class="ip-bid-asset">
+              <div class="name" style="font-size:14px">${escapeHtml(p.asset || 'Asset')}</div>
+              <div class="market" style="font-size:11px">${escapeHtml(p.product || 'Market')} · ${escapeHtml(p.window || '')}</div>
+            </div>
+            <div class="ip-bid-meta">
+              <span class="ip-risk" style="background:${riskBg};color:${riskColor};border-color:${riskBorder}">${riskLabel}</span>
+              <span class="ip-spec">${escapeHtml(p.mw || '')} MW · $${escapeHtml(p.price_floor || '')}/MWh</span>
+            </div>
+          </div>
+          <div class="ip-rev" style="padding:12px 16px">
+            <span class="label">EXPECTED REVENUE</span>
+            <span class="val" style="font-size:22px">$${escapeHtml(p.expected_revenue || '0')} <span>/event</span></span>
+          </div>
+          <div style="padding:14px 16px 4px">
+            <div class="ip-tags-label">AGENT RATIONALE</div>
+            <div class="ip-rationale" id="rationaleBox" style="margin:0;font-size:12px;line-height:1.7">${rationaleHtml}</div>
+          </div>
+          <div class="ip-tags-wrap" style="padding-top:12px">
+            <div class="ip-tags-label">CONSTRAINTS APPLIED</div>
+            <div class="ip-tags">${constraints}</div>
+          </div>
+          ${alternatives ? `
+          <div style="padding:0 16px 12px">
+            <div class="ip-tags-label">ALTERNATIVES REJECTED</div>
+            ${alternatives}
+          </div>
+          ` : ''}
+          <div class="ip-actions" style="padding:12px 16px">
+            <span class="meta">Alternatives considered: ${(p.alternatives_rejected || []).length}</span>
+            <div class="btns">
+              <button class="ip-btn decline">DECLINE</button>
+              <button class="ip-btn approve">APPROVE</button>
+            </div>
+          </div>
+        </div>
+        <div class="demo-disclaimer">Generated by Claude · For demonstration purposes</div>
+      </div>
+    `;
+
+    anime({
+      targets: '#rationaleBox .word-reveal',
+      opacity: [0, 1],
+      duration: 250,
+      delay: anime.stagger(35),
+      easing: 'easeOutQuad'
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  }
+
+  // ============ RESOURCES PAGE ============
+  function renderResources(app) {
+    app.innerHTML = `
+      <div class="page">
+        <div class="page-inner">
+          <div class="page-hero">
+            <div class="eyebrow res-anim">RESOURCES</div>
+            <h1 class="page-headline res-anim">Built for people<br/>who know the grid.</h1>
+            <p class="page-subhead res-anim">Technical documentation, market guides, and architecture deep-dives. No explainer content.</p>
+          </div>
+
+          <div class="resource-grid">
+            <div class="resource-card">
+              <div class="res-label">DOCS</div>
+              <div class="res-title">API Reference</div>
+              <div class="res-body">REST API for asset onboarding, constraint configuration, bid retrieval, and settlement data. OpenAPI spec available.</div>
+              <div class="res-tags"><span class="res-tag">REST API</span><span class="res-tag">WebSocket feeds</span><span class="res-tag">OpenAPI 3.0</span></div>
+              <a class="res-link">View docs <span>→</span></a>
+            </div>
+
+            <div class="resource-card">
+              <div class="res-label">TECHNICAL</div>
+              <div class="res-title">How the agent loop works</div>
+              <div class="res-body">LangGraph-based observe→reason→act cycle. MCP server architecture. Constraint enforcement layer. Learning loop mechanics.</div>
+              <div class="res-tags"><span class="res-tag">LangGraph</span><span class="res-tag">MCP</span><span class="res-tag">Reinforcement learning</span></div>
+              <a class="res-link">Read architecture <span>→</span></a>
+            </div>
+
+            <div class="resource-card">
+              <div class="res-label">REGULATORY</div>
+              <div class="res-title">FERC Order 2222 — ISO rollout timeline</div>
+              <div class="res-body">CAISO live Nov 2024. NYISO targeting Q4 2026. PJM pushed to Feb 2028. MISO 2027–29. SPP requesting delay to 2030. ERCOT runs separate ADER pilot.</div>
+              <div class="res-tags"><span class="res-tag">FERC 2222</span><span class="res-tag">ISO/RTO</span><span class="res-tag">Compliance</span></div>
+              <a class="res-link">Read guide <span>→</span></a>
+            </div>
+
+            <div class="resource-card">
+              <div class="res-label">CHANGELOG</div>
+              <div class="res-title">What's shipped</div>
+              <div class="timeline">
+                <div class="tl-entry"><div class="tl-date">May 2026</div><div class="tl-title">Shadow mode GA</div><div class="tl-desc">30-day P&L proof available for all asset types</div></div>
+                <div class="tl-entry"><div class="tl-date">Apr 2026</div><div class="tl-title">CAISO market support</div><div class="tl-desc">Day-ahead and real-time bidding for California assets</div></div>
+                <div class="tl-entry"><div class="tl-date">Mar 2026</div><div class="tl-title">Constraint language interface</div><div class="tl-desc">Plain English operator constraints now supported</div></div>
+                <div class="tl-entry"><div class="tl-date">Feb 2026</div><div class="tl-title">Private beta</div><div class="tl-desc">First 5 VPP operators onboarded</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cta-block">
+            <h2>Ready to integrate?</h2>
+            <p>Start with shadow mode. API access available on request.</p>
+            <a class="cta cta-primary" onclick="navigate('#demo')" style="opacity:1;transform:none">Request access <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ============ PAGE ANIMATIONS ============
+  function initPageAnimations(hash) {
+    if (hash === '#home' || !hash) {
+      initHomeAnimations();
+    } else if (hash === '#product') {
+      anime({ targets: '.product-anim', translateY: [20, 0], opacity: [0, 1],
+        delay: anime.stagger(80), duration: 700, easing: 'easeOutExpo' });
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            anime({ targets: entry.target.children, translateY: [24, 0], opacity: [0, 1],
+              delay: anime.stagger(120), duration: 700, easing: 'easeOutExpo' });
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15 });
+      trackObserver(io);
+      ['prow1', 'prow2', 'prow3'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) io.observe(el);
+      });
+    } else if (hash === '#solutions') {
+      anime({ targets: '.sol-anim', translateY: [20, 0], opacity: [0, 1],
+        delay: anime.stagger(80), duration: 700, easing: 'easeOutExpo' });
+      anime({ targets: '.solution-card', translateY: [20, 0], opacity: [0, 1],
+        delay: anime.stagger(100, { start: 300 }), duration: 700, easing: 'easeOutExpo' });
+      anime({ targets: '.pain-row', translateX: [-8, 0], opacity: [0, 1],
+        delay: anime.stagger(40, { start: 600 }), duration: 500, easing: 'easeOutQuad' });
+    } else if (hash === '#demo') {
+      anime({ targets: '.demo-anim', translateY: [20, 0], opacity: [0, 1],
+        delay: anime.stagger(80), duration: 700, easing: 'easeOutExpo' });
+      anime({ targets: '#demoInputs', translateY: [16, 0], opacity: [0, 1],
+        delay: 200, duration: 600, easing: 'easeOutExpo' });
+      anime({ targets: '#demoOutput', opacity: [0, 1],
+        delay: 400, duration: 600, easing: 'easeOutQuad' });
+    } else if (hash === '#resources') {
+      anime({ targets: '.res-anim', translateY: [20, 0], opacity: [0, 1],
+        delay: anime.stagger(80), duration: 700, easing: 'easeOutExpo' });
+      anime({ targets: '.resource-card', scale: [0.97, 1], opacity: [0, 1],
+        delay: anime.stagger(80, { start: 300 }), duration: 600, easing: 'easeOutExpo' });
+    }
+  }
+
+  function initHomeAnimations() {
+    if (!document.querySelector('.hero-editorial')) return;
+
+    // Metric count-up targets
+    const metricTargets = [
+      { id: 'hmv0', val: 4381, prefix: '$', suffix: '', decimals: 0 },
+      { id: 'hmv1', val: 24,   prefix: '',  suffix: '', decimals: 0 },
+      { id: 'hmv2', val: 87,   prefix: '$', suffix: '/MWh', decimals: 0 },
+      { id: 'hmv3', val: 847,  prefix: '',  suffix: '', decimals: 0 },
+    ];
+
+    const tl = anime.timeline({ autoplay: true });
+    tl.add({
+      targets: '.he-eyebrow', opacity: [0, 1], translateY: [8, 0],
+      duration: 600, easing: 'easeOutQuad'
+    });
+    tl.add({
+      targets: '.he-headline', opacity: [0, 1], translateY: [22, 0],
+      duration: 800, easing: 'easeOutExpo'
+    }, '-=300');
+    tl.add({
+      targets: '.he-sub', opacity: [0, 1], translateY: [14, 0],
+      duration: 700, easing: 'easeOutQuad'
+    }, '-=500');
+    tl.add({
+      targets: '.he-ctas', opacity: [0, 1],
+      duration: 600, easing: 'easeOutQuad'
+    }, '-=400');
+    tl.add({
+      targets: '.he-metric', opacity: [0, 1], translateY: [10, 0],
+      duration: 600, delay: anime.stagger(70), easing: 'easeOutExpo',
+      complete: () => {
+        // bar line animation + count-up
+        document.querySelectorAll('.he-metric').forEach((m) => m.classList.add('loaded'));
+        metricTargets.forEach(({ id, val, prefix, suffix, decimals }) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const obj = { v: 0 };
+          anime({
+            targets: obj, v: val,
+            round: decimals === 0 ? 1 : null,
+            duration: 1400, easing: 'easeOutExpo',
+            update: () => {
+              const display = decimals === 0 ? Math.round(obj.v).toLocaleString() : obj.v.toFixed(decimals);
+              el.textContent = prefix + display + suffix;
+            }
+          });
+        });
+      }
+    }, '-=300');
+    tl.add({
+      targets: '.he-dashboard', opacity: [0, 1], translateY: [18, 0],
+      duration: 700, easing: 'easeOutExpo'
+    }, '-=200');
+
+    const stagesIO = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          anime({ targets: '.stage-card', translateY: [30, 0], opacity: [0, 1],
+            duration: 700, delay: anime.stagger(80), easing: 'easeOutExpo' });
+          stagesIO.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    const stagesGrid = document.querySelector('.stages-grid');
+    if (stagesGrid) stagesIO.observe(stagesGrid);
+    trackObserver(stagesIO);
+
+    const metricsIO = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          anime({ targets: '.compare-table .ct-row > div', translateX: [-20, 0], opacity: [0, 1],
+            duration: 600, delay: anime.stagger(60), easing: 'easeOutQuad' });
+          document.querySelectorAll('.delta-val').forEach((el) => {
+            const target = parseFloat(el.dataset.target);
+            const obj = { v: 0 };
+            anime({ targets: obj, v: target, round: 1, duration: 1400, delay: 400, easing: 'easeOutExpo',
+              update: () => { el.textContent = '+' + Math.round(obj.v) + '%'; }
+            });
+          });
+          metricsIO.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+    const metricsCard = document.querySelector('.metrics-card');
+    if (metricsCard) metricsIO.observe(metricsCard);
+    trackObserver(metricsIO);
+
+    const featuresIO = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          anime({ targets: '.feature-col', scale: [0.96, 1], opacity: [0, 1],
+            duration: 700, delay: anime.stagger(120), easing: 'easeOutExpo' });
+          document.querySelectorAll('.icon-bars span').forEach((bar, i) => {
+            trackTimeout(setTimeout(() => { bar.style.height = bar.dataset.h + '%'; }, 400 + i * 80));
+          });
+          featuresIO.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+    const featuresGrid = document.querySelector('.features-grid');
+    if (featuresGrid) featuresIO.observe(featuresGrid);
+    trackObserver(featuresIO);
+  }
+
+  // ============ BOOTSTRAP ============
+  if (!window.location.hash) {
+    window.location.hash = '#home';
+  } else {
+    handleHashChange();
+  }
+})();
+</script>
+</body>
+</html>
