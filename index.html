@@ -147,16 +147,6 @@
     align-items: center;
     gap: 8px;
   }
-  .nav-signin {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--color-text-muted);
-    background: transparent;
-    border: none;
-    padding: 6px 14px;
-    transition: color 150ms ease;
-  }
-  .nav-signin:hover { color: var(--color-text); }
   .nav-cta {
     font-family: var(--font-mono);
     font-size: 12px;
@@ -926,8 +916,6 @@
   #mainNav.home-active .nav-item:hover { color: #1A1A14; background: rgba(26,122,94,0.07); }
   #mainNav.home-active .nav-item.active { color: #1A1A14 !important; }
   #mainNav.home-active .nav-item.active::after { background: #1A7A5E; }
-  #mainNav.home-active .nav-signin { color: rgba(26,26,20,0.4); }
-  #mainNav.home-active .nav-signin:hover { color: #1A1A14; }
   #mainNav.home-active .nav-cta { background: #1A1A18; color: #F0EDE6; }
   #mainNav.home-active .nav-cta:hover { background: #2A2A24; }
 
@@ -1198,7 +1186,6 @@
       <button class="nav-item" data-route="#resources">Resources</button>
     </div>
     <div class="nav-right">
-      <button class="nav-signin" onclick="navigate('#resources')">Sign in</button>
       <button class="nav-cta" id="navCta">Request access</button>
     </div>
   </div>
