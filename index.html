@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>VoltaOS</title>
+<title>Vela</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
 <style>
@@ -21,7 +21,7 @@
     --color-text-muted: #5A5A54;
     --color-text-faint: #9A9A90;
     --color-rule: rgba(0,0,0,0.08);
-    --font-display: 'Playfair Display', serif;
+    --font-display: 'Inter', sans-serif;
     --font-mono: 'IBM Plex Mono', monospace;
   }
 
@@ -140,12 +140,7 @@
     background: var(--color-accent);
     border-radius: 1px;
   }
-  .nav-item .chev {
-    font-size: 10px;
-    transition: transform 200ms ease;
-    opacity: 0.6;
-  }
-  .nav-item.open .chev { transform: rotate(180deg); }
+
 
   .nav-right {
     display: flex;
@@ -176,56 +171,7 @@
   .nav-cta:hover { background: #2A2A24; }
 
   /* ============ DROPDOWN ============ */
-  .dropdown {
-    position: absolute;
-    top: 56px;
-    background: var(--color-card);
-    border: 0.5px solid rgba(0,0,0,0.08);
-    border-radius: 8px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-    padding: 8px;
-    min-width: 280px;
-    display: none;
-    opacity: 0;
-    z-index: 1001;
-  }
-  .dropdown.open { display: block; }
 
-  .dd-item {
-    padding: 10px 12px;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background 130ms ease;
-  }
-  .dd-item:hover { background: rgba(26,122,94,0.06); }
-  .dd-item.disabled { opacity: 0.45; cursor: default; }
-  .dd-item.disabled:hover { background: transparent; }
-
-  .dd-label {
-    font-family: var(--font-mono);
-    font-size: 9px;
-    letter-spacing: 0.1em;
-    color: rgba(26,122,94,0.6);
-  }
-  .dd-name {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 13px;
-    color: var(--color-text);
-    margin: 2px 0;
-    letter-spacing: -0.005em;
-  }
-  .dd-desc {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: #9A9A90;
-    line-height: 1.5;
-  }
-  .dd-divider {
-    height: 0.5px;
-    background: rgba(0,0,0,0.08);
-    margin: 6px 4px;
-  }
 
   /* ============ APP / PAGES ============ */
   #app { transition: opacity 150ms ease; }
@@ -244,8 +190,8 @@
     font-weight: 800;
     font-size: clamp(32px, 5vw, 60px);
     color: var(--color-text);
-    line-height: 0.95;
-    letter-spacing: -0.02em;
+    line-height: 1.0;
+    letter-spacing: -0.04em;
   }
   .page-subhead {
     font-family: var(--font-display);
@@ -294,8 +240,8 @@
   .section-eyebrow .num { color: var(--color-text-faint); }
   .section-title {
     font-family: var(--font-display); font-weight: 700;
-    font-size: clamp(28px, 3.4vw, 44px); line-height: 1.05;
-    letter-spacing: -0.02em; color: var(--color-text);
+    font-size: clamp(28px, 3.4vw, 44px); line-height: 1.08;
+    letter-spacing: -0.03em; color: var(--color-text);
   }
   .section-subtitle {
     font-family: var(--font-mono); font-size: 12px;
@@ -980,20 +926,11 @@
   #mainNav.home-active .nav-item:hover { color: #1A1A14; background: rgba(26,122,94,0.07); }
   #mainNav.home-active .nav-item.active { color: #1A1A14 !important; }
   #mainNav.home-active .nav-item.active::after { background: #1A7A5E; }
-  #mainNav.home-active .nav-item .chev { opacity: 0.5; }
   #mainNav.home-active .nav-signin { color: rgba(26,26,20,0.4); }
   #mainNav.home-active .nav-signin:hover { color: #1A1A14; }
   #mainNav.home-active .nav-cta { background: #1A1A18; color: #F0EDE6; }
   #mainNav.home-active .nav-cta:hover { background: #2A2A24; }
-  #mainNav.home-active .dropdown {
-    background: #F5F2EB; border-color: rgba(26,26,20,0.12);
-    box-shadow: 0 16px 48px rgba(26,26,20,0.1);
-  }
-  #mainNav.home-active .dd-name { color: #1A1A14; }
-  #mainNav.home-active .dd-label { color: rgba(26,122,94,0.65); }
-  #mainNav.home-active .dd-desc { color: rgba(26,26,20,0.42); }
-  #mainNav.home-active .dd-item:hover { background: rgba(26,122,94,0.06); }
-  #mainNav.home-active .dd-divider { background: rgba(26,26,20,0.08); }
+
 
   /* ============ HERO EDITORIAL (light) ============ */
   .hero-editorial {
@@ -1027,12 +964,12 @@
   }
   .he-eyebrow::before { content: ''; width: 20px; height: 0.5px; background: #1A7A5E; }
   .he-headline {
-    font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
-    font-size: clamp(38px, 5.2vw, 68px); line-height: 1.05;
-    letter-spacing: -0.02em; color: #1A1A14;
+    font-family: 'Inter', sans-serif; font-weight: 800;
+    font-size: clamp(38px, 5.2vw, 68px); line-height: 1.02;
+    letter-spacing: -0.04em; color: #1A1A14;
     opacity: 0; transform: translateY(22px);
   }
-  .he-headline em { font-style: italic; font-weight: 400; color: #1A7A5E; }
+  .he-headline em { font-style: italic; font-weight: 500; color: #1A7A5E; letter-spacing: -0.02em; }
   .he-right { display: flex; flex-direction: column; justify-content: flex-end; }
   .he-sub {
     font-family: 'Inter', sans-serif; font-size: 15px;
@@ -1073,8 +1010,8 @@
     letter-spacing: 0.14em; color: rgba(26,26,20,0.38); text-transform: uppercase; margin-bottom: 8px;
   }
   .he-m-val {
-    font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
-    font-size: 26px; line-height: 1; letter-spacing: -0.02em; color: #1A1A14; margin-bottom: 6px;
+    font-family: 'Inter', sans-serif; font-weight: 700;
+    font-size: 26px; line-height: 1; letter-spacing: -0.03em; color: #1A1A14; margin-bottom: 6px;
   }
   .he-m-val.green { color: #1A7A5E; }
   .he-m-delta {
@@ -1116,7 +1053,7 @@
   /* Revenue Stack chart */
   .he-chart-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; }
   .he-chart-title { font-family: 'IBM Plex Mono','IBM Plex Mono',monospace; font-size: 11px; color: rgba(26,26,20,0.45); letter-spacing: 0.12em; }
-  .he-chart-total { font-family: 'Playfair Display',serif; font-weight: 700; font-size: 22px; color: #1A7A5E; letter-spacing: -0.02em; }
+  .he-chart-total { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 22px; color: #1A7A5E; letter-spacing: -0.03em; }
   .he-chart-wrap { position: relative; height: 240px; }
   .he-marker-line {
     position: absolute; top: 0; bottom: 0; width: 1px;
@@ -1214,6 +1151,23 @@
   .he-asset-num-k { font-family: 'IBM Plex Mono','IBM Plex Mono',monospace; font-size: 8px; color: rgba(26,26,20,0.33); letter-spacing: 0.1em; }
   .he-asset-num-v { font-family: 'IBM Plex Mono','IBM Plex Mono',monospace; font-size: 11px; color: #1A1A14; }
 
+  /* ============ VIDEO WRAP ============ */
+  .he-video-wrap {
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 48px;
+    box-shadow: 0 2px 28px rgba(26,26,20,0.07), 0 0 0 0.5px rgba(26,26,20,0.08);
+    opacity: 0;
+    transform: translateY(18px);
+    background: #1A1A18;
+  }
+  .he-video-wrap video {
+    width: 100%;
+    display: block;
+    background: #1A1A18;
+  }
+  .he-report-wrap { padding-bottom: 80px; }
+
   /* Editorial responsive */
   @media (max-width: 1024px) {
     .he-header { grid-template-columns: 1fr; gap: 28px; }
@@ -1234,14 +1188,14 @@
 <nav id="mainNav">
   <div class="nav-inner">
     <div class="nav-left" onclick="navigate('#home')">
-      <span class="nav-logo">VoltaOS</span>
+      <span class="nav-logo">Vela</span>
       <span class="nav-badge">AGENTIC DERMS</span>
     </div>
     <div class="nav-center">
-      <button class="nav-item" data-route="#product" data-dd="product">Product <span class="chev">⌄</span></button>
-      <button class="nav-item" data-route="#solutions" data-dd="solutions">Solutions <span class="chev">⌄</span></button>
+      <button class="nav-item" data-route="#product">Product</button>
+      <button class="nav-item" data-route="#solutions">Solutions</button>
       <button class="nav-item" data-route="#demo">Demo</button>
-      <button class="nav-item" data-route="#resources" data-dd="resources">Resources <span class="chev">⌄</span></button>
+      <button class="nav-item" data-route="#resources">Resources</button>
     </div>
     <div class="nav-right">
       <button class="nav-signin" onclick="navigate('#resources')">Sign in</button>
@@ -1300,7 +1254,6 @@
   };
 
   window.navigate = function (hash) {
-    closeAllDropdowns();
     if (window.location.hash === hash) {
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     } else {
@@ -1353,118 +1306,15 @@
   });
 
   // ============ DROPDOWNS ============
-  const dropdownData = {
-    product: [
-      { label: 'CORE', name: 'Bid Intelligence', desc: 'Agent-generated recommendations with full rationale', route: '#product' },
-      { label: 'CORE', name: 'Shadow Mode', desc: '30-day P&L proof before a single live dispatch', route: '#product' },
-      { label: 'CORE', name: 'Settlement Layer', desc: 'Verified attribution and penalty management', route: '#product' },
-      { divider: true },
-      { label: 'COMING SOON', name: 'Live Dispatch', desc: 'Human-approved autonomous market participation', disabled: true }
-    ],
-    solutions: [
-      { label: 'SEGMENT', name: 'VPP Operators', desc: 'Portfolio-level bid optimization across ISO markets', route: '#solutions' },
-      { label: 'SEGMENT', name: 'Aggregators', desc: 'Asset onboarding, constraint management, settlement', route: '#solutions' },
-      { label: 'SEGMENT', name: 'C&I Asset Owners', desc: 'Autopilot revenue for commercial batteries and fleets', route: '#solutions' }
-    ],
-    resources: [
-      { name: 'Documentation', desc: 'API reference and integration guides', route: '#resources' },
-      { name: 'Agent Architecture', desc: 'How the observe→reason→act loop works', route: '#resources' },
-      { name: 'FERC Order 2222 Guide', desc: 'ISO rollout timeline and compliance map', route: '#resources' },
-      { name: 'Changelog', desc: 'What shipped and what\'s coming', route: '#resources' }
-    ]
-  };
-
-  function buildDropdowns() {
-    const nav = document.getElementById('mainNav');
-    Object.keys(dropdownData).forEach((key) => {
-      const dd = document.createElement('div');
-      dd.className = 'dropdown';
-      dd.dataset.dd = key;
-
-      dropdownData[key].forEach((item) => {
-        if (item.divider) {
-          const d = document.createElement('div');
-          d.className = 'dd-divider';
-          dd.appendChild(d);
-          return;
-        }
-        const it = document.createElement('div');
-        it.className = 'dd-item' + (item.disabled ? ' disabled' : '');
-        let html = '';
-        if (item.label) html += `<div class="dd-label">${item.label}</div>`;
-        html += `<div class="dd-name">${item.name}</div>`;
-        html += `<div class="dd-desc">${item.desc}</div>`;
-        it.innerHTML = html;
-        if (!item.disabled && item.route) {
-          it.addEventListener('click', () => {
-            navigate(item.route);
-          });
-        }
-        dd.appendChild(it);
-      });
-
-      nav.appendChild(dd);
-    });
-
-    document.querySelectorAll('.nav-item[data-dd]').forEach((trigger) => {
-      trigger.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const key = trigger.dataset.dd;
-        const dd = document.querySelector(`.dropdown[data-dd="${key}"]`);
-        const isOpen = dd.classList.contains('open');
-        closeAllDropdowns();
-        if (!isOpen) {
-          openDropdown(trigger, dd);
-        }
-      });
-    });
-
-    document.querySelectorAll('.nav-item:not([data-dd])').forEach((trigger) => {
+  function setupNav() {
+    document.querySelectorAll('.nav-item').forEach((trigger) => {
       trigger.addEventListener('click', () => {
         if (trigger.dataset.route) navigate(trigger.dataset.route);
       });
     });
-
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('#mainNav')) closeAllDropdowns();
-    });
   }
 
-  function openDropdown(trigger, dd) {
-    const rect = trigger.getBoundingClientRect();
-    dd.style.left = rect.left + 'px';
-    dd.classList.add('open');
-    trigger.classList.add('open');
-    anime.remove(dd);
-    anime({
-      targets: dd,
-      opacity: [0, 1],
-      translateY: [-8, 0],
-      duration: 180,
-      easing: 'easeOutQuad'
-    });
-  }
-
-  function closeAllDropdowns() {
-    document.querySelectorAll('.dropdown.open').forEach((dd) => {
-      anime.remove(dd);
-      anime({
-        targets: dd,
-        opacity: 0,
-        translateY: -8,
-        duration: 130,
-        easing: 'easeOutQuad',
-        complete: () => {
-          dd.classList.remove('open');
-          dd.style.opacity = '';
-          dd.style.transform = '';
-        }
-      });
-    });
-    document.querySelectorAll('.nav-item.open').forEach((el) => el.classList.remove('open'));
-  }
-
-  buildDropdowns();
+  setupNav();
 
   // ============ HOME PAGE ============
   function renderHome(app) {
@@ -1477,10 +1327,10 @@
           <div class="he-header">
             <div>
               <div class="he-eyebrow">ERCOT &middot; REAL-TIME INTELLIGENCE &middot; ${today}</div>
-              <h1 class="he-headline">The grid clears.<br><em>VoltaOS positions</em><br>your portfolio first.</h1>
+              <h1 class="he-headline">The grid clears.<br><em>Vela positions</em><br>your portfolio first.</h1>
             </div>
             <div class="he-right">
-              <p class="he-sub">An agentic intelligence layer for distributed energy portfolios — observing market signals, reasoning across revenue stacks, and dispatching every 15 minutes across every asset.</p>
+              <p class="he-sub">An agentic intelligence layer for distributed energy portfolios, observing market signals, reasoning across revenue stacks, and dispatching every 15 minutes across every asset.</p>
               <div class="he-ctas">
                 <a class="he-btn he-btn-primary" onclick="navigate('#demo')">Try the demo →</a>
                 <a class="he-btn he-btn-secondary" onclick="navigate('#product')">See how it works</a>
@@ -1488,30 +1338,34 @@
             </div>
           </div>
 
-          <div class="he-metrics">
-            <div class="he-metric" id="hm0">
-              <div class="he-m-label">Fleet Revenue · Today</div>
-              <div class="he-m-val green" id="hmv0">$0</div>
-              <div class="he-m-delta up"><span class="he-pulse"></span>Live · updating</div>
-            </div>
-            <div class="he-metric" id="hm1">
-              <div class="he-m-label">Active Assets</div>
-              <div class="he-m-val" id="hmv1">0</div>
-              <div class="he-m-delta up">↑ 2 vs. yesterday</div>
-            </div>
-            <div class="he-metric" id="hm2">
-              <div class="he-m-label">ERCOT LMP · Real-time</div>
-              <div class="he-m-val" id="hmv2">$0</div>
-              <div class="he-m-delta up">↑ $12 from prev. interval</div>
-            </div>
-            <div class="he-metric" id="hm3">
-              <div class="he-m-label">Agent Decisions · Today</div>
-              <div class="he-m-val" id="hmv3">0</div>
-              <div class="he-m-delta dim">6 auto-approved · 2 review</div>
+          <div class="he-video-wrap">
+            <video id="heroVideo" controls playsinline preload="metadata">
+              <source src="demo.mov" type="video/quicktime">
+              <source src="demo.mov" type="video/mp4">
+            </video>
+          </div>
+
+          <div class="he-report-wrap">
+            <div class="metrics-card">
+              <div>
+                <div class="metrics-tag">SHADOW MODE · VERIFIED</div>
+                <h3 class="metrics-headline"><span class="pct">44%</span> more revenue. Proven in shadow mode before a single live dispatch.</h3>
+                <p class="metrics-sub">Run alongside your existing system. We show you what we would have done. You flip the switch when you trust the numbers.</p>
+              </div>
+              <div class="compare-table">
+                <div class="ct-header">
+                  <div>Revenue stream</div><div>Agent</div><div>Baseline</div><div>Delta</div>
+                </div>
+                <div class="ct-row"><div>Energy arbitrage</div><div>$12,840</div><div>$9,210</div><div class="delta delta-val" data-target="39">+0%</div></div>
+                <div class="ct-row"><div>Demand response</div><div>$5,620</div><div>$5,100</div><div class="delta delta-val" data-target="10">+0%</div></div>
+                <div class="ct-row"><div>Ancillary services</div><div>$3,190</div><div>$0</div><div><span class="new-tag">NEW</span></div></div>
+                <div class="ct-row"><div>Capacity revenue</div><div>$2,410</div><div>$2,410</div><div class="dash">—</div></div>
+                <div class="ct-row total"><div>TOTAL</div><div>$24,060</div><div>$16,720</div><div class="delta delta-val" data-target="44">+0%</div></div>
+              </div>
             </div>
           </div>
 
-          <div class="he-dashboard">
+          <div class="he-dashboard" style="display:none">
             <div class="he-tabs">
               <button class="he-tab active" data-tab="revenue">Revenue Stack</button>
               <button class="he-tab" data-tab="dispatch">Dispatch Plan</button>
@@ -1657,33 +1511,10 @@
 
       <section class="section">
         <div class="container">
-          <div class="metrics-card">
-            <div>
-              <div class="metrics-tag">SHADOW MODE · VERIFIED</div>
-              <h3 class="metrics-headline"><span class="pct">44%</span> more revenue. Proven in shadow mode before a single live dispatch.</h3>
-              <p class="metrics-sub">Run alongside your existing system. We show you what we would have done. You flip the switch when you trust the numbers.</p>
-            </div>
-            <div class="compare-table">
-              <div class="ct-header">
-                <div>Revenue stream</div><div>Agent</div><div>Baseline</div><div>Delta</div>
-              </div>
-              <div class="ct-row"><div>Energy arbitrage</div><div>$12,840</div><div>$9,210</div><div class="delta delta-val" data-target="39">+0%</div></div>
-              <div class="ct-row"><div>Demand response</div><div>$5,620</div><div>$5,100</div><div class="delta delta-val" data-target="10">+0%</div></div>
-              <div class="ct-row"><div>Ancillary services</div><div>$3,190</div><div>$0</div><div><span class="new-tag">NEW</span></div></div>
-              <div class="ct-row"><div>Capacity revenue</div><div>$2,410</div><div>$2,410</div><div class="dash">—</div></div>
-              <div class="ct-row total"><div>TOTAL</div><div>$24,060</div><div>$16,720</div><div class="delta delta-val" data-target="44">+0%</div></div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <hr class="rule"/>
-
-      <section class="section">
-        <div class="container">
           <div class="section-head">
             <div><div class="section-eyebrow"><span class="num">// 02</span><span>Platform</span></div></div>
             <div>
-              <h2 class="section-title">Built for operators who can't afford a black box.</h2>
+              <h2 class="section-title">Built for VPP teams that need intelligence without losing control.</h2>
               <p class="section-subtitle" style="margin-top:14px">HARDWARE · EXPLAINABILITY · CONSTRAINTS</p>
             </div>
           </div>
@@ -1733,13 +1564,12 @@
 
       <footer class="site-footer">
         <div class="footer-inner">
-          <div class="nav-logo">VoltaOS</div>
-          <div class="footer-center">© 2026 VoltaOS</div>
+          <div class="nav-logo">Vela</div>
+          <div class="footer-center">© 2026 Vela</div>
           <div class="footer-right">Built for grid operators.</div>
         </div>
       </footer>
     `;
-    initHeroDashboard();
   }
 
   // ============ HERO DASHBOARD ============
@@ -1858,7 +1688,7 @@
       <div class="inline-panel">
         <div class="ip-chrome">
           <div class="ip-dots"><span class="ip-dot r"></span><span class="ip-dot y"></span><span class="ip-dot g"></span></div>
-          <div class="ip-url">voltaos.io/dispatch/queue</div>
+          <div class="ip-url">vela.io/dispatch/queue</div>
         </div>
         <div class="ip-status">
           <div class="l">DISPATCH QUEUE</div>
@@ -1909,7 +1739,7 @@
       <div class="inline-panel">
         <div class="ip-chrome">
           <div class="ip-dots"><span class="ip-dot r"></span><span class="ip-dot y"></span><span class="ip-dot g"></span></div>
-          <div class="ip-url">voltaos.io/portfolio/shadow-mode</div>
+          <div class="ip-url">vela.io/portfolio/shadow-mode</div>
         </div>
         <div class="ip-status">
           <div class="l">SHADOW MODE · 30D</div>
@@ -1939,7 +1769,7 @@
       <div class="inline-panel">
         <div class="ip-chrome">
           <div class="ip-dots"><span class="ip-dot r"></span><span class="ip-dot y"></span><span class="ip-dot g"></span></div>
-          <div class="ip-url">voltaos.io/settlement/2026-05-07</div>
+          <div class="ip-url">vela.io/settlement/2026-05-07</div>
         </div>
         <div class="ip-status">
           <div class="l">SETTLEMENT · MAY 7 2026</div>
@@ -1991,7 +1821,7 @@
             <div>
               <div class="module-label">01 / BID INTELLIGENCE</div>
               <h2 class="module-headline">The agent tells you what to bid and exactly why.</h2>
-              <p class="module-body">Most operators run static price thresholds. VoltaOS reasons across degradation cost, ancillary opportunity, opt-out probability, and backup reserve simultaneously — every 15 minutes.</p>
+              <p class="module-body">Most operators run static price thresholds. Vela reasons across degradation cost, ancillary opportunity, opt-out probability, and backup reserve simultaneously — every 15 minutes.</p>
               <ul class="module-bullets">
                 <li>Multi-objective reasoning across 6 revenue stacks</li>
                 <li>Hard constraint enforcement before bid fires</li>
@@ -2009,7 +1839,7 @@
             <div>
               <div class="module-label">02 / SHADOW MODE</div>
               <h2 class="module-headline">Prove it before you trust it.</h2>
-              <p class="module-body">Run alongside your existing strategy for 30 days. VoltaOS shows exactly what it would have bid, what it would have earned, and which revenue stacks you're currently missing. No dispatch, no risk, no regulatory exposure.</p>
+              <p class="module-body">Run alongside your existing strategy for 30 days. Vela shows exactly what it would have bid, what it would have earned, and which revenue stacks you're currently missing. No dispatch, no risk, no regulatory exposure.</p>
               <ul class="module-bullets">
                 <li>Day-by-day P&L comparison vs. current strategy</li>
                 <li>New revenue stack identification (ancillary, capacity)</li>
@@ -2067,13 +1897,13 @@
           <div class="page-hero">
             <div class="eyebrow sol-anim">SOLUTIONS</div>
             <h1 class="page-headline sol-anim">Built for operators,<br/>not asset owners.</h1>
-            <p class="page-subhead sol-anim">VoltaOS is a B2B infrastructure layer. Your buyers know what LMP means. We don't explain the grid — we help you win in it.</p>
+            <p class="page-subhead sol-anim">Vela is a B2B infrastructure layer. Your buyers know what LMP means. We don't explain the grid — we help you win in it.</p>
           </div>
 
           <div class="solution-card">
             <div class="seg-label">VPP OPERATORS</div>
             <h2 class="sol-headline">Stop leaving ancillary revenue on the table.</h2>
-            <p class="sol-body">Your DERMS controls the assets. VoltaOS decides the optimal revenue stack allocation across energy, capacity, ancillary, and DR — every dispatch window, every ISO.</p>
+            <p class="sol-body">Your DERMS controls the assets. Vela decides the optimal revenue stack allocation across energy, capacity, ancillary, and DR — every dispatch window, every ISO.</p>
             ${painGrid([
               ['Static price thresholds', 'Multi-objective agent reasoning'],
               ['Manual ancillary enrollment', 'Automated stack optimization'],
@@ -2085,24 +1915,15 @@
           <div class="solution-card">
             <div class="seg-label">AGGREGATORS</div>
             <h2 class="sol-headline">Scale your portfolio without scaling your ops team.</h2>
-            <p class="sol-body">Each new asset type, each new ISO, each new customer constraint — VoltaOS handles the reasoning layer so your team handles the relationships.</p>
+            <p class="sol-body">Managing a portfolio of heterogeneous assets across multiple ISOs gets exponentially harder with every new customer, asset type, and market rule. Vela handles the intelligence layer — constraint management, market-specific bidding logic, performance verification, and settlement reconciliation — so your team focuses on growing the portfolio, not operating it.</p>
+            <p class="sol-body">Each new ISO, asset class, and customer constraint is a new ops burden without the right infrastructure. Vela abstracts that complexity: one interface, one reasoning engine, every market.</p>
             ${painGrid([
-              ['Manual constraint management per customer', 'Natural language constraint interface'],
-              ['ISO-specific bidding expertise required', 'Market-agnostic agent layer'],
-              ['Performance penalty exposure', 'Pre-dispatch constraint validation'],
-              ['Opaque customer reporting', 'Auditable per-asset P&L']
-            ])}
-          </div>
-
-          <div class="solution-card">
-            <div class="seg-label">C&I ASSET OWNERS</div>
-            <h2 class="sol-headline">Your battery should be earning. It probably isn't.</h2>
-            <p class="sol-body">Schools, warehouses, manufacturers — you bought a battery for bill savings. VoltaOS adds wholesale market participation on top, fully managed, shadow mode first.</p>
-            ${painGrid([
-              ['No wholesale market expertise', 'Agent handles bidding automatically'],
-              ['Single revenue stream (bill savings)', 'Stacked: arbitrage + DR + ancillary'],
-              ['Hardware vendor lock-in', 'Hardware-agnostic, any battery'],
-              ['No performance visibility', 'Daily P&L report per asset']
+              ['Manual constraint management per customer account', 'Natural language constraints — set once, enforced every 15-minute cycle across every asset'],
+              ['ISO-specific bidding expertise required for each new market', 'Market-agnostic agent layer — ERCOT, CAISO, PJM, NYISO, MISO through one interface'],
+              ['Performance penalty exposure on every live dispatch event', 'Pre-dispatch constraint validation catches violations before they fire'],
+              ['Opaque per-customer reporting, no asset-level revenue visibility', 'Auditable per-asset P&L with customer-facing settlement statements'],
+              ['Ancillary stack missed without specialized in-house market staff', 'Automated ancillary identification and enrollment across all enrolled markets'],
+              ['New asset types require new integrations and bidding logic each time', 'Hardware-agnostic: batteries, EV fleets, HVAC, industrial load — one unified system']
             ])}
           </div>
 
@@ -2113,7 +1934,7 @@
           </div>
 
           <div class="cta-block">
-            <h2>Map VoltaOS to your portfolio.</h2>
+            <h2>Map Vela to your portfolio.</h2>
             <p>30-minute call. We'll show you what revenue stacks you're missing.</p>
             <a class="cta cta-primary" onclick="navigate('#demo')" style="opacity:1;transform:none">Request access <span class="arrow">→</span></a>
           </div>
@@ -2194,10 +2015,10 @@
     `;
 
     const apiKeyInput = document.getElementById('d_apikey');
-    const savedKey = localStorage.getItem('voltaos_anthropic_key') || '';
+    const savedKey = localStorage.getItem('vela_anthropic_key') || '';
     apiKeyInput.value = savedKey;
     apiKeyInput.addEventListener('input', () => {
-      localStorage.setItem('voltaos_anthropic_key', apiKeyInput.value.trim());
+      localStorage.setItem('vela_anthropic_key', apiKeyInput.value.trim());
     });
 
     document.getElementById('d_run').addEventListener('click', runAgent);
@@ -2259,7 +2080,7 @@
         body: JSON.stringify({
           model: 'claude-sonnet-4-20250514',
           max_tokens: 1000,
-          system: `You are VoltaOS, an agentic energy market intelligence system for VPP operators and aggregators. You reason like a senior energy trader with deep knowledge of ISO markets, battery degradation economics, ancillary service products, and demand response programs.
+          system: `You are Vela, an agentic energy market intelligence system for VPP operators and aggregators. You reason like a senior energy trader with deep knowledge of ISO markets, battery degradation economics, ancillary service products, and demand response programs.
 
 When given an asset type, market, and operator constraint, you output a bid recommendation in this EXACT JSON format with no other text, no markdown, no backticks:
 
@@ -2492,14 +2313,6 @@ When given an asset type, market, and operator constraint, you output a bid reco
   function initHomeAnimations() {
     if (!document.querySelector('.hero-editorial')) return;
 
-    // Metric count-up targets
-    const metricTargets = [
-      { id: 'hmv0', val: 4381, prefix: '$', suffix: '', decimals: 0 },
-      { id: 'hmv1', val: 24,   prefix: '',  suffix: '', decimals: 0 },
-      { id: 'hmv2', val: 87,   prefix: '$', suffix: '/MWh', decimals: 0 },
-      { id: 'hmv3', val: 847,  prefix: '',  suffix: '', decimals: 0 },
-    ];
-
     const tl = anime.timeline({ autoplay: true });
     tl.add({
       targets: '.he-eyebrow', opacity: [0, 1], translateY: [8, 0],
@@ -2518,29 +2331,7 @@ When given an asset type, market, and operator constraint, you output a bid reco
       duration: 600, easing: 'easeOutQuad'
     }, '-=400');
     tl.add({
-      targets: '.he-metric', opacity: [0, 1], translateY: [10, 0],
-      duration: 600, delay: anime.stagger(70), easing: 'easeOutExpo',
-      complete: () => {
-        // bar line animation + count-up
-        document.querySelectorAll('.he-metric').forEach((m) => m.classList.add('loaded'));
-        metricTargets.forEach(({ id, val, prefix, suffix, decimals }) => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          const obj = { v: 0 };
-          anime({
-            targets: obj, v: val,
-            round: decimals === 0 ? 1 : null,
-            duration: 1400, easing: 'easeOutExpo',
-            update: () => {
-              const display = decimals === 0 ? Math.round(obj.v).toLocaleString() : obj.v.toFixed(decimals);
-              el.textContent = prefix + display + suffix;
-            }
-          });
-        });
-      }
-    }, '-=300');
-    tl.add({
-      targets: '.he-dashboard', opacity: [0, 1], translateY: [18, 0],
+      targets: '.he-video-wrap', opacity: [0, 1], translateY: [18, 0],
       duration: 700, easing: 'easeOutExpo'
     }, '-=200');
 
